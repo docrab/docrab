@@ -1,0 +1,37 @@
+name: Bug report
+description: Describe a reproducible problem with existing behavior.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For security issues, follow the [private reporting instructions](https://github.com/docrab/docrab/security/policy).
+        Remove secrets and private documents from examples, logs and screenshots.
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce this?
+      description: Give the smallest input and steps that show the problem.
+      placeholder: |
+        1. Open ...
+        2. Follow ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include the exact error message if you have one.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment
+      description: Include a commit or release, operating system and browser if relevant.

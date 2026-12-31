@@ -1,0 +1,32 @@
+name: Use case or feature request
+description: Show a writing or publishing task you want Docrab to support.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Start with the problem you face. A small example is enough. Replace any private text, paths and URLs with fictional ones.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to publish?
+      placeholder: I keep a short setup guide in a subfolder and link to it from the home page.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example input
+      description: Include a short file tree or Markdown snippet if it helps.
+      placeholder: |
+        docs/index.md
+        [Set up a notebook](guides/setup.md)
+      render: text
+  - type: textarea
+    id: result
+    attributes:
+      label: What should happen?
+      description: Describe the published page, generated link or message you would expect.
+      placeholder: If the guide is missing, show the file and line that contain the broken link.
+    validations:
+      required: true

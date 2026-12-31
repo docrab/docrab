@@ -1,0 +1,24 @@
+name: Documentation feedback
+description: Flag an unclear step, a broken link or a barrier to reading the docs.
+labels: ["documentation"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Which page or section?
+      description: A URL, file path or heading is enough.
+      placeholder: CONTRIBUTING.md — Try a two-page manual
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What made it hard to continue?
+      placeholder: I followed the setup link, but I couldn't find a way back to the index.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested change
+      description: A sentence, link or example would help.
