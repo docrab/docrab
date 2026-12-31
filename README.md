@@ -26,7 +26,11 @@ A link to `guides/setup.md` in the source should become a link to `guides/setup.
 
 ## Help shape Docrab
 
-[Open an issue](https://github.com/docrab/docrab/issues/new) with a small example of how you organize your documentation and what you want the published site to look like. A few Markdown files and a sketch of the expected output are enough.
+Try the [two-page example](examples/field-notes/docs/index.md) and follow its links in both directions. What should the builder tell you if a page moves?
+
+- [Share a use case](https://github.com/docrab/docrab/issues/new?template=01-use-case.yml) with a Markdown snippet and the HTML you expect.
+- [Choose an issue form](https://github.com/docrab/docrab/issues/new/choose) to report a bug or suggest a documentation fix.
+- [Read the contribution guide](CONTRIBUTING.md) to start your first pull request.
 
 ## License
 

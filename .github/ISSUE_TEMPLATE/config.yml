@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and early ideas
+    url: https://github.com/docrab/docrab/blob/main/CONTRIBUTING.md#questions-and-ideas
+    about: Find the right place to ask a question or discuss an idea.
+  - name: Report a security concern privately
+    url: https://github.com/docrab/docrab/security/policy
+    about: Read the reporting instructions before sharing any details.
