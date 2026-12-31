@@ -4,6 +4,8 @@
 
 Docrab is an open-source documentation generator in early development. The aim is to turn Markdown files into a static HTML site with clear navigation, working links, and no server-side runtime.
 
+[Our Roadmap](ROADMAP.md)
+
 ## First milestone
 
 The first milestone is a small manual you can build locally and publish as static files. Here's the proposed workflow.
