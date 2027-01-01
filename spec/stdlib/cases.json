@@ -1,0 +1,355 @@
+{
+  "purpose": "Independent contract examples for a future Rust test harness. Inline sources are isolated fragments. Directory paths are relative to this JSON file. Overlay book keys on defaults. Each negative case expects the listed primary diagnostic before publication.",
+  "defaults": {
+    "product.name": "Docrab",
+    "edition": "enterprise",
+    "platform": "linux"
+  },
+  "cases": [
+    {
+      "name": "enterprise-linux",
+      "entry": "index.md",
+      "directory": "docs",
+      "book": {
+        "edition": "enterprise",
+        "platform": "linux"
+      },
+      "expect": {
+        "ok": true,
+        "heading": "Publish with Docrab",
+        "warning_visible": true,
+        "hrefs": [
+          "specs/build.html#req-001",
+          "guides/recovery.html"
+        ],
+        "excluded": "Deleting the backup",
+        "criteria": 2,
+        "citation": "build-validation#req-001"
+      }
+    },
+    {
+      "name": "enterprise-macos",
+      "entry": "index.md",
+      "directory": "docs",
+      "book": {
+        "edition": "enterprise",
+        "platform": "macos"
+      },
+      "expect": {
+        "ok": true,
+        "heading": "Publish with Docrab",
+        "warning_visible": false,
+        "hrefs": [
+          "specs/build.html#req-001",
+          "guides/recovery.html"
+        ],
+        "excluded": "Deleting the backup",
+        "criteria": 2,
+        "citation": "build-validation#req-001"
+      }
+    },
+    {
+      "name": "community-linux",
+      "entry": "index.md",
+      "directory": "docs",
+      "book": {
+        "edition": "community",
+        "platform": "linux"
+      },
+      "expect": {
+        "ok": true,
+        "heading": "Publish with Docrab",
+        "warning_visible": false,
+        "hrefs": [
+          "specs/build.html#req-001",
+          "guides/recovery.html"
+        ],
+        "excluded": "Deleting the backup",
+        "criteria": 2,
+        "citation": "build-validation#req-001"
+      }
+    },
+    {
+      "name": "inactive-path",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% when edition=\"community\" %}\n\n{% include \"not-shipped.md\" %}\n\n{{ absent.value }}\n\n{% endwhen %}"
+      },
+      "expect": {
+        "ok": true,
+        "excluded": "not-shipped"
+      }
+    },
+    {
+      "name": "code-is-literal",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "`{{ absent.value }}`\n\n    {% unknown %}\n\n```mermaid\nflowchart TD\n    A[\"{{ absent.value }}\"] --> B[\"{% unknown %}\"]\n```"
+      },
+      "expect": {
+        "ok": true,
+        "literal_count": 4
+      }
+    },
+    {
+      "name": "repeat-after-return",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% include \"lib.md#shared\" %}\n\n{% include \"lib.md#shared\" %}",
+        "lib.md": "{% snippet id=\"shared\" %}\n\nShared material\n\n{% endsnippet %}"
+      },
+      "expect": {
+        "ok": true,
+        "occurrences": {
+          "Shared material": 2
+        }
+      }
+    },
+    {
+      "name": "page-body",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% include \"intro.md\" %}",
+        "intro.md": "# Source title\n\nSource body"
+      },
+      "expect": {
+        "ok": true,
+        "excluded": "Source title",
+        "occurrences": {
+          "Source body": 1
+        }
+      }
+    },
+    {
+      "name": "section-boundary",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% include \"intro.md#install\" %}",
+        "intro.md": "# My guide\n\n## Install\n\nInstall body\n\n## Next\n\nUnrelated"
+      },
+      "expect": {
+        "ok": true,
+        "excluded": "Unrelated",
+        "occurrences": {
+          "Install body": 1
+        }
+      }
+    },
+    {
+      "name": "values-are-text",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{{ literal }}"
+      },
+      "expect": {
+        "ok": true,
+        "occurrences": {
+          "{% include \"missing.md\" %}": 1
+        }
+      },
+      "book": {
+        "literal": "{% include \"missing.md\" %}"
+      }
+    },
+    {
+      "name": "misspelled",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% warnng %}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "unknown-declaration"
+      }
+    },
+    {
+      "name": "unexpected-argument",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% note icon=\"bell\" %}\n\nText\n\n{% endnote %}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "invalid-arguments"
+      }
+    },
+    {
+      "name": "missing-title",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% details %}\n\nText\n\n{% enddetails %}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "invalid-arguments"
+      }
+    },
+    {
+      "name": "missing-filter",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% when %}\n\nText\n\n{% endwhen %}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "invalid-arguments"
+      }
+    },
+    {
+      "name": "wrong-end",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% tabs %}\n\n{% tab title=\"Local\" %}\n\nText\n\n{% endtabs %}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "unexpected-end"
+      }
+    },
+    {
+      "name": "invalid-inactive-branch",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% when edition=\"community\" %}\n\nText\n\n{% endnote %}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "unexpected-end"
+      }
+    },
+    {
+      "name": "orphan-tab",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% tab title=\"Local\" %}\n\nText\n\n{% endtab %}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "invalid-parent"
+      }
+    },
+    {
+      "name": "empty-tabs",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% tabs %}\n\n{% endtabs %}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "invalid-body"
+      }
+    },
+    {
+      "name": "duplicate-tab-title",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% tabs %}\n\n{% tab title=\"Local\" %}\n\nText\n\n{% endtab %}\n\n{% tab title=\"Local\" %}\n\nText\n\n{% endtab %}\n\n{% endtabs %}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "invalid-body"
+      }
+    },
+    {
+      "name": "unknown-value",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{{ absent.value }}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "missing-value"
+      }
+    },
+    {
+      "name": "unknown-condition",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% when edition=\"community\" region=\"eu\" %}\n\nText\n\n{% endwhen %}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "missing-value"
+      }
+    },
+    {
+      "name": "missing-section",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% include \"help.md#missing\" %}",
+        "help.md": "# Help"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "missing-target"
+      }
+    },
+    {
+      "name": "escape-root",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% include \"../private.md\" %}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "outside-root"
+      }
+    },
+    {
+      "name": "cycle",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% include \"b.md\" %}",
+        "b.md": "{% include \"index.md\" %}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "include-cycle"
+      }
+    },
+    {
+      "name": "duplicate-snippets",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% snippet id=\"Part\" %}\n\nOne\n\n{% endsnippet %}\n\n{% snippet id=\"part\" %}\n\nTwo\n\n{% endsnippet %}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "duplicate-id"
+      }
+    },
+    {
+      "name": "orphan-acceptance",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% acceptance %}\n\nTest\n\n{% endacceptance %}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "invalid-parent"
+      }
+    },
+    {
+      "name": "untestable-requirement",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% requirement title=\"Check\" %}\n\n## REQ-002\n\nValidate links.\n\n{% endrequirement %}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "invalid-body"
+      }
+    },
+    {
+      "name": "constraint-after-check",
+      "entry": "index.md",
+      "sources": {
+        "index.md": "{% requirement title=\"Check\" %}\n\n## REQ-003\n\nValidate links.\n\n{% acceptance %}\n\nCheck it.\n\n{% endacceptance %}\n\n{% constraint %}\n\nAlways.\n\n{% endconstraint %}\n\n{% endrequirement %}"
+      },
+      "expect": {
+        "ok": false,
+        "diagnostic": "invalid-body"
+      }
+    }
+  ]
+}

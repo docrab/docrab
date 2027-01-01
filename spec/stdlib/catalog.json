@@ -1,0 +1,235 @@
+{
+  "status": "proposal",
+  "source": "STANDARD_LIBRARY.md",
+  "dialect": "docrab",
+  "inline_value": {
+    "example": "{{ product.name }}",
+    "type": "text",
+    "counts_as_declaration": false
+  },
+  "parents": {
+    "topic": "Directly in a topic",
+    "flow": "In a topic or a container with flow content",
+    "tabs": "Directly in tabs",
+    "requirement": "Directly in requirement"
+  },
+  "content": {
+    "none": "No body",
+    "flow": "Nonempty Markdown and/or flow declarations",
+    "tabs": "One or more tab children with distinct titles",
+    "requirement": "One H2 key, a Markdown statement, optional constraint blocks and one or more acceptance blocks, in order",
+    "markdown": "Nonempty Markdown without block declarations"
+  },
+  "rules": {
+    "book_predicates": "When true, require one or more distinct book keys with quoted string values. All must match.",
+    "identifiers": "[A-Za-z][A-Za-z0-9_-]*",
+    "normalized_anchor": "ASCII lowercase",
+    "title": "nonempty literal text",
+    "nesting": "Match the innermost open tag by name.",
+    "book_key": "[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*"
+  },
+  "declarations": [
+    {
+      "name": "include",
+      "group": "composition",
+      "form": "standalone",
+      "close": null,
+      "parents": [
+        "flow"
+      ],
+      "content": "none",
+      "positional": [
+        "relative_markdown_target"
+      ],
+      "required_attributes": [],
+      "optional_attributes": [],
+      "book_predicates": false
+    },
+    {
+      "name": "snippet",
+      "group": "composition",
+      "form": "container",
+      "close": "endsnippet",
+      "parents": [
+        "topic"
+      ],
+      "content": "flow",
+      "positional": [],
+      "required_attributes": [
+        "id"
+      ],
+      "optional_attributes": [],
+      "book_predicates": false
+    },
+    {
+      "name": "when",
+      "group": "conditions",
+      "form": "container",
+      "close": "endwhen",
+      "parents": [
+        "flow"
+      ],
+      "content": "flow",
+      "positional": [],
+      "required_attributes": [],
+      "optional_attributes": [],
+      "book_predicates": true
+    },
+    {
+      "name": "note",
+      "group": "admonitions",
+      "form": "container",
+      "close": "endnote",
+      "parents": [
+        "flow"
+      ],
+      "content": "flow",
+      "positional": [],
+      "required_attributes": [],
+      "optional_attributes": [
+        "title"
+      ],
+      "book_predicates": false
+    },
+    {
+      "name": "tip",
+      "group": "admonitions",
+      "form": "container",
+      "close": "endtip",
+      "parents": [
+        "flow"
+      ],
+      "content": "flow",
+      "positional": [],
+      "required_attributes": [],
+      "optional_attributes": [
+        "title"
+      ],
+      "book_predicates": false
+    },
+    {
+      "name": "warning",
+      "group": "admonitions",
+      "form": "container",
+      "close": "endwarning",
+      "parents": [
+        "flow"
+      ],
+      "content": "flow",
+      "positional": [],
+      "required_attributes": [],
+      "optional_attributes": [
+        "title"
+      ],
+      "book_predicates": false
+    },
+    {
+      "name": "danger",
+      "group": "admonitions",
+      "form": "container",
+      "close": "enddanger",
+      "parents": [
+        "flow"
+      ],
+      "content": "flow",
+      "positional": [],
+      "required_attributes": [],
+      "optional_attributes": [
+        "title"
+      ],
+      "book_predicates": false
+    },
+    {
+      "name": "tabs",
+      "group": "layout",
+      "form": "container",
+      "close": "endtabs",
+      "parents": [
+        "flow"
+      ],
+      "content": "tabs",
+      "positional": [],
+      "required_attributes": [],
+      "optional_attributes": [
+        "title"
+      ],
+      "book_predicates": false
+    },
+    {
+      "name": "tab",
+      "group": "layout",
+      "form": "container",
+      "close": "endtab",
+      "parents": [
+        "tabs"
+      ],
+      "content": "flow",
+      "positional": [],
+      "required_attributes": [
+        "title"
+      ],
+      "optional_attributes": [],
+      "book_predicates": false
+    },
+    {
+      "name": "details",
+      "group": "layout",
+      "form": "container",
+      "close": "enddetails",
+      "parents": [
+        "flow"
+      ],
+      "content": "flow",
+      "positional": [],
+      "required_attributes": [
+        "title"
+      ],
+      "optional_attributes": [],
+      "book_predicates": false
+    },
+    {
+      "name": "requirement",
+      "group": "specifications",
+      "form": "container",
+      "close": "endrequirement",
+      "parents": [
+        "topic"
+      ],
+      "content": "requirement",
+      "positional": [],
+      "required_attributes": [
+        "title"
+      ],
+      "optional_attributes": [],
+      "book_predicates": false
+    },
+    {
+      "name": "constraint",
+      "group": "specifications",
+      "form": "container",
+      "close": "endconstraint",
+      "parents": [
+        "requirement"
+      ],
+      "content": "markdown",
+      "positional": [],
+      "required_attributes": [],
+      "optional_attributes": [],
+      "book_predicates": false
+    },
+    {
+      "name": "acceptance",
+      "group": "specifications",
+      "form": "container",
+      "close": "endacceptance",
+      "parents": [
+        "requirement"
+      ],
+      "content": "markdown",
+      "positional": [],
+      "required_attributes": [],
+      "optional_attributes": [],
+      "book_predicates": false
+    }
+  ]
+}
