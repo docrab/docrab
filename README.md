@@ -4,7 +4,24 @@
 
 Docrab is an open-source documentation generator in early development. The aim is to turn Markdown files into a static HTML site with clear navigation, working links, and no server-side runtime.
 
-[Our Roadmap](ROADMAP.md)
+## Motivation
+
+A broken link should stop the build and leave the last working site intact. When that rule appears in a specification, a troubleshooting guide, and a prompt for an AI agent, all three can drift apart.
+
+We’re building Docrab around docs as code. Write the rule once in readable Markdown, keep it in Git alongside the code, and review both in the same pull request.
+
+Our goal is to generate two kinds of HTML documentation from those same files.
+- Project documentation explains why the builder checks links before writing any files and how contributors can test that guarantee.
+- Product documentation shows writers how to find the broken link, fix it, and rebuild safely.
+For an AI coding agent fixing link validation, we want Docrab to extract just the relevant requirement, its dependencies, and its acceptance criteria from the same sources. The agent would get plain text with references to the original files.
+
+## Documents
+
+- [Our Roadmap](ROADMAP.md)
+- [Syntax](/SYNTAX.md)
+- [Specification](SPECIFICATIONS.md)
+- [STDLIB](STANDARD_LIBRARY.md)
+
 
 ## First milestone
 

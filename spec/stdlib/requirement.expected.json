@@ -1,0 +1,32 @@
+{
+  "citation": "build-validation#req-001",
+  "topic_id": "build-validation",
+  "key": "REQ-001",
+  "title": "Preserve the previous site",
+  "source": {
+    "path": "docs/specs/build.md",
+    "start_line": 5,
+    "end_line": 29,
+    "key_line": 7
+  },
+  "statement": {
+    "text": "A missing Markdown page must stop the build before publication.",
+    "line": 9
+  },
+  "constraints": [
+    {
+      "text": "Every file in the existing site must remain unchanged.",
+      "line": 13
+    }
+  ],
+  "acceptance": [
+    {
+      "text": "Rename a linked page and rebuild. The command exits with a nonzero status and reports the referring file and missing destination.",
+      "line": 19
+    },
+    {
+      "text": "Compare the site with the last successful build. File names and bytes match exactly.",
+      "line": 25
+    }
+  ]
+}
