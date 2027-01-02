@@ -22,9 +22,11 @@ fn field_notes_builds_both_pages_with_offline_navigation() {
     let home = fs::read_to_string(site.join("index.html")).unwrap();
     let guide = fs::read_to_string(site.join("guides/setup.html")).unwrap();
     assert!(home.contains("<title>Field notes</title>"));
-    assert!(home.contains("href=\"guides/setup.html\">Set up a notebook</a>"));
+    assert!(home.contains(r#"<li><a href="guides/setup.html">Set up a notebook</a></li>"#));
+    assert!(home.contains(r#"<p><a href="guides/setup.html">Set up a notebook</a></p>"#));
     assert!(guide.contains("<title>Set up a notebook</title>"));
-    assert!(guide.contains("href=\"../index.html\">Field notes</a>"));
+    assert!(guide.contains(r#"<li><a href="../index.html">Field notes</a></li>"#));
+    assert!(guide.contains(r#"<p><a href="../index.html">Back to field notes</a></p>"#));
     assert!(guide.contains("<td>North beach</td>"));
     assert!(guide.contains("href=\"../assets/theme.css\""));
     assert!(site.join("assets/theme.css").is_file());
@@ -33,6 +35,61 @@ fn field_notes_builds_both_pages_with_offline_navigation() {
         assert!(html.contains("<nav "));
         assert!(html.contains("<summary>Guides</summary>"));
         assert_eq!(html.matches("aria-current=\"page\"").count(), 1);
+    }
+}
+
+#[test]
+fn only_links_to_published_markdown_pages_are_rewritten() {
+    let root = tempdir().unwrap();
+    let docs = root.path().join("manual");
+    fs::create_dir_all(docs.join("guides/tools")).unwrap();
+    fs::write(docs.join("index.md"), "[Notes](guides/setup.md#notes)").unwrap();
+    fs::write(docs.join("guides/setup.md"), "# Setup").unwrap();
+    fs::write(docs.join("guides/tools/50% #1.md"), "# Tools").unwrap();
+    fs::write(
+        docs.join("guides/tools/start.md"),
+        concat!(
+            "# [Start](./start.md)\n\n",
+            "**[Setup](.././setup.md?x=1&y=2#notes)**\n\n",
+            "| [Home](../../index.md) |\n| --- |\n| [Tools](50%25%20%231.md) |\n\n",
+            "[Web](https://example.org/a.md) [Mail](mailto:team@example.md) [Here](#notes)\n",
+            "[Root](/index.md) [Other](//example.org/a.md) [File](file.txt)\n\n",
+            "![Image](../setup.md) `[Inline](../setup.md)`\n\n",
+            "    [Indented](../setup.md)\n\n",
+            "```markdown\n[Fenced](../setup.md)\n```",
+        ),
+    )
+    .unwrap();
+    cargo_bin_cmd!("docrab")
+        .current_dir(root.path())
+        .args(["build", "--from", "manual", "--out", "public"])
+        .assert()
+        .success();
+
+    let site = root.path().join("public");
+    let home = fs::read_to_string(site.join("index.html")).unwrap();
+    assert!(home.contains(r#"<a href="guides/setup.html#notes">Notes</a>"#));
+    let page = fs::read_to_string(site.join("guides/tools/start.html")).unwrap();
+    let article = page.split_once("<article").unwrap().1;
+    for expected in [
+        r#"<h1><a href="start.html">Start</a></h1>"#,
+        r#"<strong><a href="../setup.html?x=1&amp;y=2#notes">Setup</a></strong>"#,
+        r#"<th><a href="../../index.html">Home</a></th>"#,
+        r#"<td><a href="50%25%20%231.html">Tools</a></td>"#,
+        r#"<a href="https://example.org/a.md">Web</a>"#,
+        r#"<a href="mailto:team@example.md">Mail</a>"#,
+        r##"<a href="#notes">Here</a>"##,
+        r#"<a href="/index.md">Root</a>"#,
+        r#"<a href="//example.org/a.md">Other</a>"#,
+        r#"<a href="file.txt">File</a>"#,
+        "![Image](../setup.md) <code>[Inline](../setup.md)</code>",
+        "<pre><code>[Indented](../setup.md)\n</code></pre>",
+        "<pre><code>[Fenced](../setup.md)\n</code></pre>",
+    ] {
+        assert!(
+            article.contains(expected),
+            "missing {expected} in {article}"
+        );
     }
 }
 

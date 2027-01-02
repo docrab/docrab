@@ -3,6 +3,9 @@ use std::ops::Range;
 use crate::Parser;
 use crate::ast::{Inline, InlineKind};
 
+// Bound nesting even for pathological runs of delimiters.
+const MAX_OPENERS: usize = 64;
+
 impl Parser<'_> {
     pub(super) fn inlines(&self, range: Range<usize>) -> Vec<Inline> {
         let mut nodes = Vec::new();
@@ -11,7 +14,7 @@ impl Parser<'_> {
         let mut pos = range.start;
         while pos < range.end {
             let rest = &self.source[pos..range.end];
-            let Some(offset) = rest.find(['`', '*', '_', '\\']) else {
+            let Some(offset) = rest.find(['`', '*', '_', '\\', '[', ']', '!']) else {
                 nodes.push(self.text(pos..range.end));
                 break;
             };
@@ -25,6 +28,26 @@ impl Parser<'_> {
                 if rest.as_bytes().get(1).is_some_and(u8::is_ascii_punctuation) {
                     nodes.push(self.node(pos..pos + 2, InlineKind::Text(rest[1..2].to_owned())));
                     pos += 2;
+                } else {
+                    nodes.push(self.text(pos..pos + 1));
+                    pos += 1;
+                }
+                continue;
+            }
+
+            if matches!(marker, '[' | '!') {
+                let image = rest.starts_with("![");
+                if (marker == '[' || image) && openers.len() < MAX_OPENERS {
+                    openers.push(nodes.len());
+                }
+                let end = pos + if image { 2 } else { 1 };
+                nodes.push(self.text(pos..end));
+                pos = end;
+                continue;
+            }
+            if marker == ']' {
+                if let Some(end) = self.close_link(&mut nodes, &mut openers, pos..range.end) {
+                    pos = end;
                 } else {
                     nodes.push(self.text(pos..pos + 1));
                     pos += 1;
@@ -54,10 +77,9 @@ impl Parser<'_> {
                 self.close_emphasis(&mut nodes, &mut openers, &mut run);
             }
             if !run.is_empty() {
-                // Bound nesting even for pathological runs of emphasis markers.
                 if can_open
                     && (marker == '*' || !can_close || punctuation(before))
-                    && openers.len() < 64
+                    && openers.len() < MAX_OPENERS
                     && run.len() <= 3
                 {
                     openers.push(nodes.len());
@@ -72,6 +94,41 @@ impl Parser<'_> {
     fn text(&self, range: Range<usize>) -> Inline {
         let text = self.source[range.clone()].replace("\r\n", "\n");
         self.node(range, InlineKind::Text(text))
+    }
+
+    fn close_link(
+        &self,
+        nodes: &mut Vec<Inline>,
+        openers: &mut Vec<usize>,
+        rest: Range<usize>,
+    ) -> Option<usize> {
+        let marker = |i: usize| self.source.as_bytes()[nodes[i].span.bytes.start];
+        let position = openers
+            .iter()
+            .rposition(|&i| matches!(marker(i), b'[' | b'!'))?;
+        let index = openers.remove(position);
+        let (destination, width) = link_destination(&self.source[rest.clone()])?;
+        let start = nodes[index].span.bytes.start;
+        let end = rest.start + width;
+        openers.truncate(position);
+        let link = if marker(index) == b'!' {
+            // Images stay literal until the builder supports image assets.
+            self.text(start..end)
+        } else {
+            // An inline link cannot contain another link.
+            openers.retain(|&i| marker(i) != b'[');
+            let label = nodes.split_off(index + 1);
+            self.node(
+                start..end,
+                InlineKind::Link {
+                    label,
+                    destination: destination.to_owned(),
+                },
+            )
+        };
+        nodes.truncate(index);
+        nodes.push(link);
+        Some(end)
     }
 
     fn close_emphasis(
@@ -110,6 +167,38 @@ impl Parser<'_> {
             nodes.push(self.node(start..run.start, kind));
         }
     }
+}
+
+/// Read a destination after the label, including balanced parentheses in URLs.
+fn link_destination(rest: &str) -> Option<(&str, usize)> {
+    let tail = rest.strip_prefix("](")?.trim_start_matches([' ', '\t']);
+    let (destination, after) = if let Some(angle) = tail.strip_prefix('<') {
+        let (url, after) = angle.split_once('>')?;
+        if url.contains(['<', '\r', '\n']) {
+            return None;
+        }
+        (url, after)
+    } else {
+        let mut depth = 0;
+        let end = tail.find(|c: char| match c {
+            '(' => {
+                depth += 1;
+                false
+            }
+            ')' if depth > 0 => {
+                depth -= 1;
+                false
+            }
+            ')' => true,
+            _ => c.is_ascii_whitespace(),
+        })?;
+        if depth != 0 {
+            return None;
+        }
+        tail.split_at(end)
+    };
+    let remaining = after.trim_start_matches([' ', '\t']).strip_prefix(')')?;
+    Some((destination, rest.len() - remaining.len()))
 }
 
 fn punctuation(c: Option<char>) -> bool {

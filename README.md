@@ -38,13 +38,15 @@ Start with `docs/index.md`. Docrab builds every regular `.md` file under `docs/`
 
 Manuals with multiple pages have a contents menu. Each folder becomes a collapsible section with its own `index.md` first, then other pages in filename order, then subsections. The first H1 supplies the page title and menu label. Without one, Docrab uses the file stem.
 
-The builder supports headings marked with `#` through `######`, paragraphs, emphasis, strong emphasis, inline code, fenced and indented code blocks, and pipe tables. Links in Markdown text and Docrab declarations are planned for later work.
+The builder supports headings marked with `#` through `######`, paragraphs, inline links, emphasis, strong emphasis, inline code, fenced and indented code blocks, and pipe tables. Docrab declarations are planned for later work.
+
+Write inline links relative to the Markdown file that contains them. For example, `[Notes](guides/setup.md#notes)` in `docs/index.md` links to `guides/setup.html#notes` when Docrab builds both pages. Docrab keeps the fragment without checking for a matching heading. Web URLs, `mailto:` links and fragment-only links keep their destinations. Image syntax stays literal.
 
 For a table like the one in [Set up a notebook](examples/field-notes/docs/guides/setup.md), put a row of `---` markers below the column headers. Use the same number of cells in each row. Write `\|` for a literal pipe in a cell.
 
 ## First milestone
 
-Build the [Field notes](examples/field-notes/docs/index.md) example from the repository root and open `examples/field-notes/site/index.html`. Use the menu to visit **Guides** → **Set up a notebook** and return to **Field notes**.
+Build the [Field notes](examples/field-notes/docs/index.md) example from the repository root and open `examples/field-notes/site/index.html`. Follow **Set up a notebook** in the text, then **Back to field notes** below the table.
 
 ```sh
 cargo run --locked -- build --from examples/field-notes/docs --out examples/field-notes/site
@@ -57,7 +59,7 @@ docs/                      site/
     └── setup.md               └── setup.html
 ```
 
-A link to `guides/setup.md` in the source should become a link to `guides/setup.html` in the published site. If the target is missing, the build should report the source file and the broken link.
+The two links point to `guides/setup.html` and `../index.html`. Links to missing pages still keep their original destinations. Reporting broken links is planned for the first release.
 
 ## Longer-term goals
 

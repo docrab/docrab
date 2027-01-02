@@ -4,6 +4,50 @@ use docrab_markdown::ast::{BlockKind, InlineKind};
 use docrab_markdown::parse;
 
 #[test]
+fn links_keep_the_original_destination_and_formatted_label_spans() {
+    let source = "См. [*Чай* и `]`](guides/чай(1).md#notes).";
+    let doc = parse("docs/index.md", source);
+    let BlockKind::Paragraph(content) = &doc.blocks[0].kind else {
+        panic!("expected a paragraph");
+    };
+    let link = &content[1];
+    let InlineKind::Link { label, destination } = &link.kind else {
+        panic!("expected a link");
+    };
+    assert_eq!(&*link.span.path, Path::new("docs/index.md"));
+    assert_eq!(
+        &source[link.span.bytes.clone()],
+        "[*Чай* и `]`](guides/чай(1).md#notes)"
+    );
+    assert_eq!(destination, "guides/чай(1).md#notes");
+    assert!(matches!(label[0].kind, InlineKind::Emphasis(_)));
+    assert_eq!(&source[label[0].span.bytes.clone()], "*Чай*");
+    assert_eq!(label[2].kind, InlineKind::Code("]".into()));
+}
+
+#[test]
+fn images_escaped_brackets_and_incomplete_links_stay_text() {
+    for source in [
+        "![*Photo*](photo.md)",
+        r"\[Example](setup.md)",
+        "[Example](setup.md",
+        "[Example](unclosed(.md)",
+        "[Example] (setup.md)",
+    ] {
+        let doc = parse("docs/index.md", source);
+        let BlockKind::Paragraph(content) = &doc.blocks[0].kind else {
+            panic!("expected a paragraph");
+        };
+        assert!(
+            content
+                .iter()
+                .all(|node| matches!(node.kind, InlineKind::Text(_))),
+            "{source}"
+        );
+    }
+}
+
+#[test]
 fn nested_nodes_retain_the_original_path_and_byte_ranges() {
     let source = "\u{feff}# Чай & *чайник* ##\r\n\r\nПервая\r\n**вторая _строка_**\r\n";
     let doc = parse("docs/guide.md", source);

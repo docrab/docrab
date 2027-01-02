@@ -3,7 +3,7 @@
 mod navigation;
 mod theme;
 
-pub use navigation::Navigation;
+pub use navigation::{Navigation, relative_page_url};
 pub use theme::ASSETS;
 
 use std::fmt::Write;
@@ -110,7 +110,11 @@ fn title_text(title: &mut String, content: &[Inline]) {
     for node in content {
         match &node.kind {
             InlineKind::Text(text) | InlineKind::Code(text) => title.push_str(text),
-            InlineKind::Emphasis(children) | InlineKind::Strong(children) => {
+            InlineKind::Emphasis(children)
+            | InlineKind::Strong(children)
+            | InlineKind::Link {
+                label: children, ..
+            } => {
                 title_text(title, children);
             }
         }
@@ -136,16 +140,43 @@ fn inlines(html: &mut String, content: &[Inline]) {
                 inlines(html, children);
                 html.push_str("</strong>");
             }
+            InlineKind::Link { label, destination } => {
+                if safe_href(destination) {
+                    html.push_str("<a href=\"");
+                    escape_html(html, destination, true);
+                    html.push_str("\">");
+                    inlines(html, label);
+                    html.push_str("</a>");
+                } else {
+                    inlines(html, label);
+                }
+            }
         }
     }
 }
 
+fn safe_href(destination: &str) -> bool {
+    let first = destination.split(['/', '?', '#']).next().unwrap();
+    let Some((scheme, _)) = first.split_once(':') else {
+        return true;
+    };
+    matches!(
+        scheme.to_ascii_lowercase().as_str(),
+        "http" | "https" | "mailto" | "ftp" | "tel"
+    )
+}
+
 fn escape(html: &mut String, text: &str) {
+    escape_html(html, text, false);
+}
+
+fn escape_html(html: &mut String, text: &str, attribute: bool) {
     for c in text.chars() {
         match c {
             '&' => html.push_str("&amp;"),
             '<' => html.push_str("&lt;"),
             '>' => html.push_str("&gt;"),
+            '"' if attribute => html.push_str("&quot;"),
             _ => html.push(c),
         }
     }

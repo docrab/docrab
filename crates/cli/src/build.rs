@@ -1,3 +1,5 @@
+mod links;
+
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::{fmt, fs, io};
@@ -68,6 +70,7 @@ pub fn build(from: &Path, out: &Path) -> Result<(), BuildError> {
 
     let mut pages = Vec::new();
     collect_pages(from, Path::new(""), &mut pages)?;
+    links::rewrite(from, &mut pages);
     let mut navigation = Navigation::default();
     for page in &pages {
         navigation.add(&page.output, &page.document);

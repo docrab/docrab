@@ -3,7 +3,7 @@
 Run `docrab build` to turn *this manual* into **HTML**.
 Open `site/index.html` in your browser to read it offline.
 
-Open **Guides** in the contents menu and choose **Organize a manual** to see how folders become sections.
+Read [Organize a manual](guides/navigation.md) to see how folders become sections in the contents menu.
 To share the manual, copy the entire `site/` directory, including `assets/`.
 
 ## Code samples

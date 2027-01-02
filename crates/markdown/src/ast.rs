@@ -51,4 +51,8 @@ pub enum InlineKind {
     Emphasis(Vec<Inline>),
     Strong(Vec<Inline>),
     Code(String),
+    Link {
+        label: Vec<Inline>,
+        destination: String,
+    },
 }
