@@ -12,6 +12,7 @@ pub enum BuildError {
     IndexAccess { path: PathBuf, source: io::Error },
     IndexNotFile(PathBuf),
     Source { path: PathBuf, source: io::Error },
+    MissingPage { path: PathBuf, destination: String },
     Output { path: PathBuf, source: io::Error },
 }
 
@@ -27,6 +28,13 @@ impl fmt::Display for BuildError {
             Self::IndexNotFile(path) => write!(f, "'{}' is not a file", path.display()),
             Self::Source { path, source } => {
                 write!(f, "cannot read '{}': {source}", path.display())
+            }
+            Self::MissingPage { path, destination } => {
+                write!(
+                    f,
+                    "missing page '{destination}' linked from '{}'",
+                    path.display()
+                )
             }
             Self::Output { path, source } => {
                 write!(f, "cannot write '{}': {source}", path.display())
@@ -51,7 +59,7 @@ struct Page {
     document: Document,
 }
 
-/// Read the entire manual before staging any output. Publish the entry page last.
+/// Read the manual and validate page links before staging any output. Publish the entry page last.
 pub fn build(from: &Path, out: &Path) -> Result<(), BuildError> {
     let index = from.join("index.md");
     let index_error = |source| BuildError::IndexAccess {
@@ -70,7 +78,7 @@ pub fn build(from: &Path, out: &Path) -> Result<(), BuildError> {
 
     let mut pages = Vec::new();
     collect_pages(from, Path::new(""), &mut pages)?;
-    links::rewrite(from, &mut pages);
+    links::rewrite(from, &mut pages)?;
     let mut navigation = Navigation::default();
     for page in &pages {
         navigation.add(&page.output, &page.document);

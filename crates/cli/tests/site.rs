@@ -3,18 +3,25 @@ use std::path::Path;
 
 use assert_cmd::cargo::cargo_bin_cmd;
 use predicates::str::contains;
-use tempfile::tempdir;
+use tempfile::{TempDir, tempdir};
+
+fn field_notes() -> TempDir {
+    let root = tempdir().unwrap();
+    let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/field-notes");
+    fs::create_dir_all(root.path().join("docs/guides")).unwrap();
+    for file in ["docs/index.md", "docs/guides/setup.md"] {
+        fs::copy(example.join(file), root.path().join(file)).unwrap();
+    }
+    root
+}
 
 #[test]
 fn field_notes_builds_both_pages_with_offline_navigation() {
-    let root = tempdir().unwrap();
-    let manual = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/field-notes");
+    let root = field_notes();
     let site = root.path().join("site");
     cargo_bin_cmd!("docrab")
-        .current_dir(manual)
+        .current_dir(root.path())
         .arg("build")
-        .arg("--out")
-        .arg(&site)
         .assert()
         .success()
         .stderr("");
@@ -35,6 +42,63 @@ fn field_notes_builds_both_pages_with_offline_navigation() {
         assert!(html.contains("<nav "));
         assert!(html.contains("<summary>Guides</summary>"));
         assert_eq!(html.matches("aria-current=\"page\"").count(), 1);
+    }
+}
+
+#[test]
+fn missing_page_preserves_field_notes_until_the_page_is_restored() {
+    let root = field_notes();
+    let dir = root.path();
+    let setup = dir.join("docs/guides/setup.md");
+    let moved = dir.join("docs/guides/moved.md");
+    let build = || {
+        cargo_bin_cmd!("docrab")
+            .current_dir(dir)
+            .arg("build")
+            .assert()
+    };
+    let pages = || {
+        ["site/index.html", "site/guides/setup.html"].map(|file| fs::read(dir.join(file)).unwrap())
+    };
+
+    build().success().stderr("");
+    let previous = pages();
+    fs::rename(&setup, &moved).unwrap();
+    build()
+        .code(1)
+        .stdout("")
+        .stderr(contains("docs/index.md"))
+        .stderr(contains("guides/setup.md"));
+    assert_eq!(pages(), previous);
+    assert!(!dir.join("site/guides/moved.html").exists());
+
+    fs::rename(&moved, &setup).unwrap();
+    build().success().stderr("");
+    assert_eq!(pages(), previous);
+}
+
+#[test]
+fn missing_or_outside_page_stops_the_first_build_before_any_output() {
+    let root = field_notes();
+    let dir = root.path();
+    fs::write(dir.join("outside.md"), "# Outside").unwrap();
+    let source = Path::new("docs/").join("guides").join("setup.md");
+    for destination in [
+        "./missing%20page.md?x=1#notes",
+        "../../outside.md",
+        "../../chapter:1.md",
+    ] {
+        let table = format!("| Page |\n| --- |\n| **[Notes]({destination})** |");
+        fs::write(dir.join(&source), table).unwrap();
+        cargo_bin_cmd!("docrab")
+            .current_dir(dir)
+            .arg("build")
+            .assert()
+            .code(1)
+            .stdout("")
+            .stderr(contains(source.display().to_string()))
+            .stderr(contains(destination));
+        assert!(!dir.join("site").exists());
     }
 }
 
