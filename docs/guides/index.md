@@ -2,7 +2,20 @@
 
 Create a team handbook with a home page and a review guide. You'll be able to open both pages directly from disk and follow the links in either direction.
 
-## Install Docrab from source
+## Install Docrab
+
+Choose your archive under **Assets** on the [Releases page](https://github.com/docrab/docrab/releases).
+
+| System | Archive |
+| --- | --- |
+| Windows (x86_64) | `docrab-windows-x86_64.zip` |
+| Linux (x86_64) | `docrab-linux-x86_64.tar.gz` |
+| macOS (Apple silicon) | `docrab-macos-arm64.tar.gz` |
+| macOS (Intel) | `docrab-macos-x86_64.tar.gz` |
+
+Extract the archive and put `docrab` (`docrab.exe` on Windows) in a directory on your `PATH`. Run `docrab --version` to check the installation, then continue with **Write the home page** below.
+
+### Install Docrab from source
 
 You'll need Git and [stable Rust with Cargo](https://rustup.rs/). If you already have the Docrab repository, start with the install command at its root.
 

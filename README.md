@@ -4,6 +4,10 @@
 
 Docrab is an open-source documentation generator in early development. The aim is to turn Markdown files into a static HTML site with clear navigation, working links, and no server-side runtime.
 
+## Download Docrab
+
+Open [Releases](https://github.com/docrab/docrab/releases) and look under **Assets** for the Windows or Linux x86_64 build, or the macOS build for Apple silicon or Intel. [Install the CLI](docs/guides/index.md#install-docrab) to build your first manual without a Rust toolchain.
+
 ## Quickstart
 
 Build the Docrab CLI from source and try the two-page [Field notes](examples/field-notes/docs/index.md) manual. You'll need Git and [stable Rust with Cargo](https://rustup.rs/). Cargo may need internet access to download dependencies on the first build.

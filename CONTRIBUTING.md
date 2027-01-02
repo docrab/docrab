@@ -61,6 +61,12 @@ Run `cargo run --locked -- build` from the repository root to preview changes to
 2. Merge the changes into `main` and follow the new run under [Actions → CI](https://github.com/docrab/docrab/actions/workflows/ci.yml). If deployment fails, fix the problem and push a new commit to `main`.
 3. Open the URL shown by **Publish the manual to GitHub Pages**. The default address is <https://docrab.github.io/docrab/>.
 
+## Publish CLI binaries
+
+Publish a release or pre-release on [GitHub Releases](https://github.com/docrab/docrab/releases/new) using a tag that points to the commit you want to ship. The [release workflow](.github/workflows/release.yml) starts on publication. Saving a draft or pushing a tag alone leaves it idle. The repository must allow adding assets after publication.
+
+Follow [Release binaries](https://github.com/docrab/docrab/actions/workflows/release.yml) in Actions. Each build runs the CLI on the Field notes example. Once all four builds pass, the workflow attaches the [platform archives](docs/guides/index.md#install-docrab) and `SHA256SUMS` to the release. Re-running the workflow replaces assets with matching names.
+
 ## Send a pull request
 
 Small wording and link fixes can go straight to a pull request. For changes to the site structure, generated URLs or public behavior, describe an example first so others can weigh in.

@@ -4,7 +4,7 @@ Docrab turns a folder of Markdown files into a static HTML manual. Readers can o
 
 ## Build a manual
 
-If you're starting from scratch, [build your first manual](guides/index.md). You'll install the CLI from source and create two pages that link to each other.
+If you're starting from scratch, [build your first manual](guides/index.md). You'll install the CLI and create two pages that link to each other.
 
 If you already have Docrab and a `docs/index.md` file, run this command from the folder that contains `docs/`.
 
