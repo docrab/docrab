@@ -4,9 +4,9 @@ use std::path::{Path, PathBuf};
 use docrab_markdown::ast::{BlockKind, Inline, InlineKind};
 use percent_encoding::percent_decode_str;
 
-use super::Page;
+use super::{BuildError, Page};
 
-pub(super) fn rewrite(root: &Path, pages: &mut [Page]) {
+pub(super) fn rewrite(root: &Path, pages: &mut [Page]) -> Result<(), BuildError> {
     let outputs = pages
         .iter()
         .map(|page| {
@@ -24,12 +24,12 @@ pub(super) fn rewrite(root: &Path, pages: &mut [Page]) {
         for block in &mut page.document.blocks {
             match &mut block.kind {
                 BlockKind::Heading { content, .. } | BlockKind::Paragraph(content) => {
-                    links.inlines(content);
+                    links.inlines(content)?;
                 }
                 BlockKind::Table { header, rows } => {
                     for row in std::iter::once(header).chain(rows) {
                         for cell in &mut row.kind {
-                            links.inlines(&mut cell.kind);
+                            links.inlines(&mut cell.kind)?;
                         }
                     }
                 }
@@ -37,6 +37,7 @@ pub(super) fn rewrite(root: &Path, pages: &mut [Page]) {
             }
         }
     }
+    Ok(())
 }
 
 struct Links<'a> {
@@ -46,29 +47,42 @@ struct Links<'a> {
 }
 
 impl Links<'_> {
-    fn inlines(&self, content: &mut [Inline]) {
+    fn inlines(&self, content: &mut [Inline]) -> Result<(), BuildError> {
         for node in content {
             match &mut node.kind {
                 InlineKind::Link { destination, .. } => {
-                    if let Some(url) = self.resolve(&node.span.path, destination) {
-                        *destination = url;
-                    }
+                    self.rewrite_link(&node.span.path, destination)?;
                 }
                 InlineKind::Emphasis(children) | InlineKind::Strong(children) => {
-                    self.inlines(children);
+                    self.inlines(children)?;
                 }
                 InlineKind::Text(_) | InlineKind::Code(_) => {}
             }
         }
+        Ok(())
     }
 
-    fn resolve(&self, source: &Path, destination: &str) -> Option<String> {
+    fn rewrite_link(&self, source: &Path, destination: &mut String) -> Result<(), BuildError> {
         let (path, suffix) =
             destination.split_at(destination.find(['?', '#']).unwrap_or(destination.len()));
-        if !path.ends_with(".md") || path.starts_with('/') || path.contains(':') {
-            return None;
+        let first_segment = path.split('/').next().unwrap_or_default();
+        if !path.ends_with(".md") || first_segment.is_empty() || first_segment.contains(':') {
+            return Ok(());
         }
 
+        let output = self
+            .output_for(source, path)
+            .ok_or_else(|| BuildError::MissingPage {
+                path: source.to_owned(),
+                destination: destination.clone(),
+            })?;
+        let mut url = docrab_html::relative_page_url(self.current, output);
+        url.push_str(suffix);
+        *destination = url;
+        Ok(())
+    }
+
+    fn output_for(&self, source: &Path, path: &str) -> Option<&Path> {
         // Resolve URL segments from the original source without consulting the filesystem.
         let mut target = source.strip_prefix(self.root).ok()?.parent()?.to_owned();
         for part in path.split('/') {
@@ -84,10 +98,7 @@ impl Links<'_> {
                 name => target.push(name),
             }
         }
-        let output = self.outputs.get(&target)?;
-        let mut url = docrab_html::relative_page_url(self.current, output);
-        url.push_str(suffix);
-        Some(url)
+        self.outputs.get(&target).map(PathBuf::as_path)
     }
 }
 
@@ -104,11 +115,10 @@ mod tests {
             current: Path::new("guide/tools/setup.html"),
         };
         let source = Path::new("docs/topics/deep/note.md");
-        assert_eq!(
-            links.resolve(source, "../start.md#notes").as_deref(),
-            Some("../intro.html#notes")
-        );
-        assert_eq!(links.resolve(source, "start.md"), None);
-        assert_eq!(links.resolve(source, "../../../topics/start.md"), None);
+        let mut destination = "../start.md#notes".to_owned();
+        links.rewrite_link(source, &mut destination).unwrap();
+        assert_eq!(destination, "../intro.html#notes");
+        assert_eq!(links.output_for(source, "start.md"), None);
+        assert_eq!(links.output_for(source, "../../../topics/start.md"), None);
     }
 }

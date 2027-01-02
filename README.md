@@ -42,6 +42,8 @@ The builder supports headings marked with `#` through `######`, paragraphs, inli
 
 Write inline links relative to the Markdown file that contains them. For example, `[Notes](guides/setup.md#notes)` in `docs/index.md` links to `guides/setup.html#notes` when Docrab builds both pages. Docrab keeps the fragment without checking for a matching heading. Web URLs, `mailto:` links and fragment-only links keep their destinations. Image syntax stays literal.
 
+Every relative `.md` link must point to a page in the manual. If the page is missing or the path goes outside the source directory, Docrab stops before writing any files. The previous site stays intact.
+
 For a table like the one in [Set up a notebook](examples/field-notes/docs/guides/setup.md), put a row of `---` markers below the column headers. Use the same number of cells in each row. Write `\|` for a literal pipe in a cell.
 
 ## First milestone
@@ -59,7 +61,7 @@ docs/                      site/
     └── setup.md               └── setup.html
 ```
 
-The two links point to `guides/setup.html` and `../index.html`. Links to missing pages still keep their original destinations. Reporting broken links is planned for the first release.
+The two links point to `guides/setup.html` and `../index.html`. If you rename `setup.md` without updating the link, the build fails and reports `docs/index.md` and the original destination `guides/setup.md`. Restore the page or update the link, then rebuild.
 
 ## Longer-term goals
 
