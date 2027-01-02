@@ -6,7 +6,7 @@ pub use theme::ASSETS;
 
 use std::fmt::Write;
 
-use docrab_markdown::ast::{Block, BlockKind, Document, Inline, InlineKind};
+use docrab_markdown::ast::{Block, BlockKind, Document, Inline, InlineKind, TableRow};
 
 /// Render a page in the site root with links to the shared [ASSETS].
 pub fn render(document: &Document) -> String {
@@ -42,6 +42,16 @@ fn blocks(html: &mut String, content: &[Block]) {
                 inlines(html, content);
                 html.push_str("</p>\n");
             }
+            BlockKind::Table { header, rows } => {
+                html.push_str("<div class=\"dc-table-wrap\"><table>\n<thead>");
+                table_row(html, header, "th");
+                html.push_str("</thead>\n<tbody>\n");
+                for row in rows {
+                    table_row(html, row, "td");
+                    html.push('\n');
+                }
+                html.push_str("</tbody>\n</table></div>\n");
+            }
             BlockKind::CodeBlock { code, .. } => {
                 html.push_str("<pre><code>");
                 escape(html, code);
@@ -49,6 +59,16 @@ fn blocks(html: &mut String, content: &[Block]) {
             }
         }
     }
+}
+
+fn table_row(html: &mut String, row: &TableRow, tag: &str) {
+    html.push_str("<tr>");
+    for cell in &row.kind {
+        write!(html, "<{tag}>").unwrap();
+        inlines(html, &cell.kind);
+        write!(html, "</{tag}>").unwrap();
+    }
+    html.push_str("</tr>");
 }
 
 fn title(document: &Document) -> String {

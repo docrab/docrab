@@ -34,7 +34,9 @@ Open `site/index.html` in a browser. Edit [docs/index.md](docs/index.md) and run
 
 Copy the entire `site/` directory to share the styled manual. Docrab bundles the [default theme](theme/README.md) in the executable and writes its styles, script, local fonts and font licenses to `site/assets/`. The page works offline and remains readable with JavaScript disabled.
 
-The current builder reads only `index.md`. It supports headings marked with `#` through `######`, paragraphs, emphasis, strong emphasis, inline code, fenced code blocks and indented code blocks. The first H1 supplies the page title. Without one, the title is the file stem. Links, tables and Docrab declarations are planned for later work.
+The current builder reads only `index.md`. It supports headings marked with `#` through `######`, paragraphs, emphasis, strong emphasis, inline code, fenced and indented code blocks, and pipe tables. The first H1 supplies the page title. Without one, the title is the file stem. Links and Docrab declarations are planned for later work.
+
+For a table like the one in [Set up a notebook](examples/field-notes/docs/guides/setup.md), put a row of `---` markers below the column headers. Use the same number of cells in each row. Write `\|` for a literal pipe in a cell.
 
 ## First milestone
 
