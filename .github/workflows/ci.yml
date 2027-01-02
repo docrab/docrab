@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+# Keep a slower build of main from publishing after a newer one.
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
 jobs:
   rust:
     name: Rust checks
@@ -30,3 +33,34 @@ jobs:
 
       - name: Run tests
         run: cargo test --locked
+
+      - name: Build the manual with Docrab
+        run: |
+          cargo run --locked -- build
+          test -s site/index.html
+
+      - name: Upload the GitHub Pages artifact
+        if: &publish_pages >-
+          github.event_name == 'push' &&
+          github.repository == 'docrab/docrab' &&
+          github.ref == 'refs/heads/main' &&
+          github.run_attempt == '1'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/
+
+  deploy:
+    name: Publish the manual to GitHub Pages
+    needs: rust
+    if: *publish_pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
