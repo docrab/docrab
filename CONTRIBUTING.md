@@ -23,6 +23,25 @@ Use the **Discussions** tab for questions and early ideas when it's available. Y
 | A reproducible problem with existing behavior | [Report a bug](https://github.com/docrab/docrab/issues/new?template=03-bug.yml) |
 | A possible security vulnerability | [Read the private reporting instructions](SECURITY.md) |
 
+## Run the Rust checks
+
+[GitHub Actions](.github/workflows/ci.yml) checks every pull request and push to `main`. To run the same checks locally, install [rustup](https://rustup.rs/) and select stable Rust from the repository root.
+
+```sh
+rustup toolchain install stable --profile minimal --component rustfmt,clippy
+rustup override set stable
+```
+
+Run these commands from the same directory before opening a pull request.
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --all-targets -- -D warnings
+cargo test --locked
+```
+
+If formatting fails, run `cargo fmt --all` and review the changes. Clippy treats warnings as errors.
+
 ## Send a pull request
 
 Small wording and link fixes can go straight to a pull request. For changes to the site structure, generated URLs or public behavior, describe an example first so others can weigh in.
@@ -32,4 +51,4 @@ Small wording and link fixes can go straight to a pull request. For changes to t
 3. Preview the changed pages. Follow any edited links in both directions. For a local checkout, stage your files and run `git diff --cached --check` to catch whitespace errors.
 4. Open a pull request against `docrab/docrab:main`. Explain what you checked, what you couldn't check and which issue it relates to, if any.
 
-There's no Rust build to run yet. The example above describes the intended output. If you're reviewing someone else's work, explain how a change affects a reader and suggest a concrete improvement.
+If you're reviewing someone else's work, explain how a change affects a reader and suggest a concrete improvement.
