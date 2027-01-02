@@ -75,6 +75,40 @@ fn inline_and_block_code_escape_html_and_preserve_markdown() {
 }
 
 #[test]
+fn field_notes_table_has_one_header_and_one_observation() {
+    let source = include_str!("../../../examples/field-notes/docs/guides/setup.md");
+    let html = render(&parse("docs/guides/setup.md", source));
+    assert!(
+        html.contains(concat!(
+            "<div class=\"dc-table-wrap\"><table>\n",
+            "<thead><tr><th>Date</th><th>Place</th><th>Observation</th></tr></thead>\n",
+            "<tbody>\n",
+            "<tr><td>12 May</td><td>North beach</td>",
+            "<td>Two parallel rows of tiny footprints led to a burrow.</td></tr>\n",
+            "</tbody>\n</table></div>",
+        )),
+        "{html}"
+    );
+}
+
+#[test]
+fn a_pipe_table_inside_a_fence_stays_literal() {
+    let table = "| A | B |\n| --- | --- |\n| *one* | two |\n";
+    let html = render(&parse("example.md", &format!("```markdown\n{table}```")));
+    assert!(html.contains(&format!("<pre><code>{table}</code></pre>")));
+    assert!(!html.contains("<table>"));
+}
+
+#[test]
+fn table_cells_render_inline_markup_and_escape_html() {
+    let source = "**Name** | Value\n--- | ---\n*one* | `<x>` & y\ntwo | a \\| b";
+    let html = render(&parse("index.md", source));
+    assert!(html.contains("<tr><th><strong>Name</strong></th><th>Value</th></tr>"));
+    assert!(html.contains("<tr><td><em>one</em></td><td><code>&lt;x&gt;</code> &amp; y</td></tr>"));
+    assert!(html.contains("<tr><td>two</td><td>a | b</td></tr>"));
+}
+
+#[test]
 fn nested_emphasis_respects_code_escapes_and_word_boundaries() {
     let doc = parse(
         "index.md",

@@ -1,7 +1,8 @@
+use std::iter::Peekable;
 use std::ops::Range;
 
 use crate::Parser;
-use crate::ast::{Block, BlockKind};
+use crate::ast::{Block, BlockKind, TableRow};
 
 struct Line<'a> {
     start: usize,
@@ -58,6 +59,35 @@ impl Line<'_> {
             }
         }
         LineKind::Text
+    }
+
+    fn table_cells(&self) -> Option<Vec<Range<usize>>> {
+        if !self.text.contains('|') || !matches!(self.kind(), LineKind::Text) {
+            return None;
+        }
+
+        let text = self.text.trim();
+        let offset = self.end() - self.text.trim_start().len();
+        let mut cells = Vec::new();
+        let mut start = 0;
+        let mut escaped = false;
+        for (end, ch) in text.char_indices() {
+            if ch == '|' && !escaped {
+                // Outer pipes are optional. Keep empty cells between adjacent pipes.
+                if end != 0 {
+                    cells.push(offset + start..offset + end);
+                }
+                start = end + 1;
+            }
+            escaped = ch == '\\' && !escaped;
+        }
+        if start == 0 {
+            return None;
+        }
+        if start < text.len() {
+            cells.push(offset + start..offset + text.len());
+        }
+        (!cells.is_empty()).then_some(cells)
     }
 }
 
@@ -118,6 +148,10 @@ impl Parser<'_> {
                     content: self.inlines(content),
                 },
                 LineKind::Text => {
+                    if let Some(table) = self.table(&line, &mut lines) {
+                        blocks.push(table);
+                        continue;
+                    }
                     // Indentation alone cannot interrupt an existing paragraph.
                     while let Some(next) = lines.next_if(|next| {
                         matches!(next.kind(), LineKind::Text | LineKind::Indented(_))
@@ -163,5 +197,53 @@ impl Parser<'_> {
             blocks.push(self.node(range, kind));
         }
         blocks
+    }
+
+    fn table<'a>(
+        &self,
+        first: &Line<'_>,
+        lines: &mut Peekable<impl Iterator<Item = Line<'a>>>,
+    ) -> Option<Block> {
+        let cells = first.table_cells()?;
+        let delimiter = lines.peek()?;
+        let markers = delimiter.table_cells()?;
+        if markers.len() != cells.len()
+            || !markers.into_iter().all(|range| {
+                let marker = self.source[range].trim();
+                marker.len() >= 3 && marker.bytes().all(|b| b == b'-')
+            })
+        {
+            return None;
+        }
+
+        let header = self.table_row(first, cells);
+        let mut end = delimiter.end();
+        lines.next();
+        let mut rows = Vec::new();
+        while let Some(line) = lines.peek() {
+            let Some(cells) = line.table_cells() else {
+                break;
+            };
+            if cells.len() != header.kind.len() {
+                break;
+            }
+            rows.push(self.table_row(line, cells));
+            end = line.end();
+            lines.next();
+        }
+        Some(self.node(first.start..end, BlockKind::Table { header, rows }))
+    }
+
+    fn table_row(&self, line: &Line<'_>, cells: Vec<Range<usize>>) -> TableRow {
+        let cells = cells
+            .into_iter()
+            .map(|range| {
+                let text = &self.source[range.clone()];
+                let start = range.end - text.trim_start().len();
+                let content = start..start + text.trim().len();
+                self.node(content.clone(), self.inlines(content))
+            })
+            .collect();
+        self.node(line.start..line.end(), cells)
     }
 }

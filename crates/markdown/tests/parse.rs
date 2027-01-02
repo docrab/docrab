@@ -29,6 +29,48 @@ fn nested_nodes_retain_the_original_path_and_byte_ranges() {
 }
 
 #[test]
+fn table_rows_and_cells_keep_source_ranges_and_stop_before_prose() {
+    let table =
+        "  | День | Место |\r\n  | --- | ----- |\r\n  | 12 мая | *Берег* |\r\n  | 13 мая ||";
+    let source = format!("\u{feff}{table}\r\nNext paragraph");
+    let doc = parse("notes.md", &source);
+    assert_eq!(doc.blocks.len(), 2);
+    assert_eq!(&source[doc.blocks[0].span.bytes.clone()], table);
+    let BlockKind::Table { header, rows } = &doc.blocks[0].kind else {
+        panic!("expected a table");
+    };
+    assert_eq!(header.kind.len(), 2);
+    assert_eq!(&source[header.kind[0].span.bytes.clone()], "День");
+    assert_eq!(rows.len(), 2);
+    assert_eq!(
+        &source[rows[0].span.bytes.clone()],
+        "  | 12 мая | *Берег* |"
+    );
+    let place = &rows[0].kind[1];
+    assert_eq!(&*place.span.path, Path::new("notes.md"));
+    assert_eq!(&source[place.kind[0].span.bytes.clone()], "*Берег*");
+    assert!(rows[1].kind[1].kind.is_empty());
+    assert!(matches!(doc.blocks[1].kind, BlockKind::Paragraph(_)));
+}
+
+#[test]
+fn pipes_without_a_matching_delimiter_row_stay_in_the_paragraph() {
+    for source in [
+        "A | B\none | two",
+        "| A | B |\n| --- |",
+        "| A | B |\n| --- | --x |",
+        "A \\| B\n| --- |",
+    ] {
+        let doc = parse("notes.md", source);
+        assert_eq!(doc.blocks.len(), 1, "{source}");
+        assert!(
+            matches!(doc.blocks[0].kind, BlockKind::Paragraph(_)),
+            "{source}"
+        );
+    }
+}
+
+#[test]
 fn code_is_literal_in_all_three_forms_from_the_syntax_draft() {
     let source = concat!(
         "`` `{{ product.name }}` *literal* ``\n\n",

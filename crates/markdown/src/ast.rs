@@ -25,12 +25,24 @@ pub struct Node<T> {
 
 pub type Block = Node<BlockKind>;
 pub type Inline = Node<InlineKind>;
+pub type TableRow = Node<Vec<TableCell>>;
+pub type TableCell = Node<Vec<Inline>>;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BlockKind {
-    Heading { level: u8, content: Vec<Inline> },
+    Heading {
+        level: u8,
+        content: Vec<Inline>,
+    },
     Paragraph(Vec<Inline>),
-    CodeBlock { info: Option<String>, code: String },
+    Table {
+        header: TableRow,
+        rows: Vec<TableRow>,
+    },
+    CodeBlock {
+        info: Option<String>,
+        code: String,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
