@@ -22,6 +22,19 @@ For an AI coding agent fixing link validation, we want Docrab to extract just th
 - [Specification](SPECIFICATIONS.md)
 - [STDLIB](STANDARD_LIBRARY.md)
 
+## Build a single page
+
+With stable Rust installed, run the following command from the repository root.
+
+```sh
+cargo run --locked -- build
+```
+
+Open `site/index.html` in a browser. Edit [docs/index.md](docs/index.md) and run the command again to rebuild. With the installed CLI, use `docrab build` or specify directories with `docrab build --from manual --out public`.
+
+Copy the entire `site/` directory to share the styled manual. Docrab bundles the [default theme](theme/README.md) in the executable and writes its styles, script, local fonts and font licenses to `site/assets/`. The page works offline and remains readable with JavaScript disabled.
+
+The current builder reads only `index.md`. It supports headings marked with `#` through `######`, paragraphs, emphasis, strong emphasis, inline code, fenced code blocks and indented code blocks. The first H1 supplies the page title. Without one, the title is the file stem. Links, tables and Docrab declarations are planned for later work.
 
 ## First milestone
 
