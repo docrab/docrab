@@ -1,0 +1,103 @@
+use std::path::Path;
+
+use docrab_markdown::ast::{BlockKind, InlineKind};
+use docrab_markdown::parse;
+
+#[test]
+fn nested_nodes_retain_the_original_path_and_byte_ranges() {
+    let source = "\u{feff}# Чай & *чайник* ##\r\n\r\nПервая\r\n**вторая _строка_**\r\n";
+    let doc = parse("docs/guide.md", source);
+    assert_eq!(doc.blocks.len(), 2);
+
+    let heading = &doc.blocks[0];
+    assert_eq!(&source[heading.span.bytes.clone()], "# Чай & *чайник* ##");
+    let BlockKind::Heading { level: 1, content } = &heading.kind else {
+        panic!("expected an H1");
+    };
+    assert_eq!(&source[content[1].span.bytes.clone()], "*чайник*");
+
+    let BlockKind::Paragraph(content) = &doc.blocks[1].kind else {
+        panic!("expected a paragraph");
+    };
+    assert_eq!(content[0].kind, InlineKind::Text("Первая\n".into()));
+    let InlineKind::Strong(inner) = &content[1].kind else {
+        panic!("expected strong emphasis");
+    };
+    assert!(matches!(inner[1].kind, InlineKind::Emphasis(_)));
+    assert_eq!(&*inner[1].span.path, Path::new("docs/guide.md"));
+    assert_eq!(&source[inner[1].span.bytes.clone()], "_строка_");
+}
+
+#[test]
+fn code_is_literal_in_all_three_forms_from_the_syntax_draft() {
+    let source = concat!(
+        "`` `{{ product.name }}` *literal* ``\n\n",
+        "    {% note %}\n\n    {% endnote %}\n\n",
+        "````markdown\n# Example\n```\n{% include \"guide.md\" %}\n````\n",
+        "# Actual heading",
+    );
+    let doc = parse("index.md", source);
+    assert_eq!(doc.blocks.len(), 4);
+    let BlockKind::Paragraph(content) = &doc.blocks[0].kind else {
+        panic!("expected a paragraph");
+    };
+    assert_eq!(content.len(), 1);
+    assert_eq!(
+        content[0].kind,
+        InlineKind::Code("`{{ product.name }}` *literal*".into())
+    );
+    assert_eq!(
+        doc.blocks[1].kind,
+        BlockKind::CodeBlock {
+            info: None,
+            code: "{% note %}\n\n{% endnote %}\n".into(),
+        }
+    );
+    assert_eq!(
+        doc.blocks[2].kind,
+        BlockKind::CodeBlock {
+            info: Some("markdown".into()),
+            code: "# Example\n```\n{% include \"guide.md\" %}\n".into(),
+        }
+    );
+    assert!(matches!(
+        doc.blocks[3].kind,
+        BlockKind::Heading { level: 1, .. }
+    ));
+}
+
+#[test]
+fn an_unclosed_fence_consumes_the_rest_of_the_topic() {
+    let doc = parse(
+        "example.md",
+        "Intro\n  ~~~rust\r\n    *example*\r\n```\n# text",
+    );
+    assert_eq!(doc.blocks.len(), 2);
+    assert_eq!(
+        doc.blocks[1].kind,
+        BlockKind::CodeBlock {
+            info: Some("rust".into()),
+            code: "  *example*\n```\n# text\n".into(),
+        }
+    );
+}
+
+#[test]
+fn only_valid_heading_markers_interrupt_a_paragraph() {
+    let doc = parse(
+        "guide.md",
+        "#no space\n####### seven\n###### C# ###\nNext\n\nLast",
+    );
+    assert_eq!(doc.blocks.len(), 4);
+    let BlockKind::Paragraph(content) = &doc.blocks[0].kind else {
+        panic!("expected a paragraph");
+    };
+    assert_eq!(
+        content[0].kind,
+        InlineKind::Text("#no space\n####### seven".into())
+    );
+    let BlockKind::Heading { level: 6, content } = &doc.blocks[1].kind else {
+        panic!("expected an H6");
+    };
+    assert_eq!(content[0].kind, InlineKind::Text("C#".into()));
+}

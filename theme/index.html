@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Block library · Docrab theme preview</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body id="top" class="dc-page">
+<header class="mast">
+  <div class="frame">
+    <a class="brand" href="#top"><svg aria-hidden="true" class="book" width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-3-2-6-3-10-3v14c4 0 7 1 10 3 3-2 6-3 10-3V4c-4 0-7 1-10 3Zm0 0v14"/><path d="M5 2l4 1M15 3l4-1" stroke="#ff641f" stroke-width="2.4"/></svg>Docrab<span>Theme preview</span></a>
+    <div class="controls" hidden>
+      <div class="modes" role="group" aria-label="Example view">
+        <button type="button" aria-pressed="true"><svg aria-hidden="true" class="preview" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12C8 2 16 2 22 12 16 22 8 22 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>
+        <button type="button" aria-pressed="false"><svg aria-hidden="true" class="code" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>Markdown</button>
+      </div>
+      <button id="switch" type="button" aria-label="Use dark theme"><svg aria-hidden="true" class="moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.4a9 9 0 1 0 11 11.1Z"/></svg><svg aria-hidden="true" class="sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="frame grid">
+  <aside class="rail">
+    <h2>On this page</h2>
+    <nav aria-label="Block library"><a class="link" href="#callouts"><svg aria-hidden="true" class="callouts" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a4 4 0 0 1-4 4H9l-5 4v-4a2 2 0 0 1-2-2V7a4 4 0 0 1 4-4h11a4 4 0 0 1 4 4Z"/><path d="M7 8h9M7 12h6"/></svg>Callouts</a><a class="link" href="#layout"><svg aria-hidden="true" class="layout" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M10 10V4"/></svg>Tabs &amp; details</a><a class="link" href="#requirements"><svg aria-hidden="true" class="requirements" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="var(--dc-paper)"/><path d="m9 13 2 2 4-4"/></svg>Requirements</a><a class="link" href="#reuse"><svg aria-hidden="true" class="reuse" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg>Reuse &amp; conditions</a></nav>
+    <div class="palette">
+      <h2>Brand palette</h2>
+      <div><i class="swatch" style="background:var(--dc-sand)"></i>Sand<code>#FFF5E7</code></div>
+      <div><i class="swatch" style="background:var(--dc-iron)"></i>Iron<code>#101D24</code></div>
+      <div><i class="swatch" style="background:var(--dc-ember)"></i>Ember<code>#FF641F</code></div>
+    </div>
+  </aside>
+  <main class="dc-prose">
+    <div class="hero">
+      <div>
+        <div class="overline">Docrab Markdown</div>
+        <h1>Block library</h1>
+        <p>Explore the proposed theme for all 13 declarations in the Docrab standard library.</p>
+      </div>
+      <img src="docrab.jpg" width="128" height="128" alt="Docrab, a steel crab with an open book for a shell">
+    </div>
+    <section id="callouts" class="demo">
+  <h2 class="section-title"><span class="num" aria-hidden="true">01</span>Callouts</h2>
+  <p class="sections-intro">Choose a label that tells the reader how much attention a message needs.</p>
+  <div class="rendered"><aside class="dc-callout" data-kind="note" aria-label="Note">
+  <div class="dc-callout__title"><svg aria-hidden="true" class="note" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>Note</div>
+  <p>The first page of a manual is <code>docs/index.md</code>. Docrab uses it as the entry point.</p>
+</aside>
+<aside class="dc-callout" data-kind="tip" aria-label="Tip">
+  <div class="dc-callout__title"><svg aria-hidden="true" class="tip" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9ZM10 21h4M12 17v-6m-2-2 2 2 2-2"/></svg>Tip</div>
+  <p>Open <code>site/index.html</code> locally and follow a link in both directions before publishing.</p>
+</aside>
+<aside class="dc-callout" data-kind="warning" aria-label="Warning">
+  <div class="dc-callout__title"><svg aria-hidden="true" class="warning" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 13.8a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3Z"/><path d="M12 9v5m0 3v.2"/></svg>Warning</div>
+  <p>If you move a page, update the links that point to it. A missing target stops the build.</p>
+</aside>
+<aside class="dc-callout" data-kind="danger" aria-label="Danger">
+  <div class="dc-callout__title"><svg aria-hidden="true" class="danger" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z"/><path d="m9 9 6 6m0-6-6 6"/></svg>Danger</div>
+  <p>Deleting the output folder also removes the last working copy. Keep a backup before cleaning it.</p>
+</aside></div>
+  <pre class="sample-code" hidden><code><span class="sample-keyword">{% note %}</span>
+
+The first page of a manual is `docs/index.md`. Docrab uses it as the entry point.
+
+<span class="sample-keyword">{% endnote %}</span>
+
+<span class="sample-keyword">{% tip %}</span>
+
+Open `site/index.html` locally and follow a link in both directions before publishing.
+
+<span class="sample-keyword">{% endtip %}</span>
+
+<span class="sample-keyword">{% warning %}</span>
+
+If you move a page, update the links that point to it. A missing target stops the build.
+
+<span class="sample-keyword">{% endwarning %}</span>
+
+<span class="sample-keyword">{% danger %}</span>
+
+Deleting the output folder also removes the last working copy. Keep a backup before cleaning it.
+
+<span class="sample-keyword">{% enddanger %}</span></code></pre>
+</section>
+<section id="layout" class="demo">
+  <h2 class="section-title"><span class="num" aria-hidden="true">02</span>Tabs &amp; details</h2>
+  <p class="sections-intro">Separate instructions by environment. Keep supporting details within reach.</p>
+  <div class="rendered"><div class="dc-tabs" data-label="Build environment">
+  <section class="dc-panel" id="local">
+    <h3 data-tab-title>Local</h3>
+    <p>Build the manual from the project directory.</p>
+    <pre><code>docrab build</code></pre>
+  </section>
+  <section class="dc-panel" id="continuous-integration">
+    <h3 data-tab-title>CI</h3>
+    <p>Run the same build in CI. Publish <code>site/</code> only after the command succeeds.</p>
+  </section>
+</div>
+<details class="dc-details">
+  <summary>What happens if a link breaks?</summary>
+  <div class="dc-details__body"><p>The builder reports the source file and the missing destination. The last successful site stays intact. See <a href="#req-001">REQ-001</a>.</p></div>
+</details></div>
+  <pre class="sample-code" hidden><code><span class="sample-keyword">{% tabs title=&quot;Build environment&quot; %}</span>
+
+<span class="sample-keyword">{% tab title=&quot;Local&quot; %}</span>
+
+Build the manual from the project directory.
+
+```console
+docrab build
+```
+
+<span class="sample-keyword">{% endtab %}</span>
+
+<span class="sample-keyword">{% tab title=&quot;CI&quot; %}</span>
+
+Run the same build in CI. Publish `site/` only after the command succeeds.
+
+<span class="sample-keyword">{% endtab %}</span>
+
+<span class="sample-keyword">{% endtabs %}</span>
+
+<span class="sample-keyword">{% details title=&quot;What happens if a link breaks?&quot; %}</span>
+
+The builder reports the source file and the missing destination. The last successful site stays intact. See [REQ-001](#req-001).
+
+<span class="sample-keyword">{% enddetails %}</span></code></pre>
+</section>
+<section id="requirements" class="demo">
+  <h2 class="section-title"><span class="num" aria-hidden="true">03</span>Requirements</h2>
+  <p class="sections-intro">Give each rule a stable anchor. Keep constraints and acceptance criteria with the rule.</p>
+  <div class="rendered"><section class="dc-requirement" id="req-001" aria-labelledby="preserve-title">
+  <h3 class="dc-requirement__title" id="preserve-title"><a class="dc-requirement__key" href="#req-001">REQ-001</a> Preserve the previous site</h3>
+  <p>If a local page link is broken, <strong>do not publish</strong> any part of the new site.</p>
+  <dl>
+    <dt>Constraint</dt>
+    <dd>Every file in the existing site must remain unchanged.</dd>
+    <dt>Acceptance criteria</dt>
+    <dd><ol><li>The command reports the referring file and missing destination.</li><li>The previous site still matches the saved copy byte for byte.</li></ol></dd>
+  </dl>
+</section></div>
+  <pre class="sample-code" hidden><code><span class="sample-keyword">{% requirement title=&quot;Preserve the previous site&quot; %}</span>
+
+## REQ-001
+
+If a local page link is broken, **do not publish** any part of the new site.
+
+<span class="sample-keyword">{% constraint %}</span>
+
+Every file in the existing site must remain unchanged.
+
+<span class="sample-keyword">{% endconstraint %}</span>
+
+<span class="sample-keyword">{% acceptance %}</span>
+
+The command reports the referring file and missing destination.
+
+<span class="sample-keyword">{% endacceptance %}</span>
+
+<span class="sample-keyword">{% acceptance %}</span>
+
+The previous site still matches the saved copy byte for byte.
+
+<span class="sample-keyword">{% endacceptance %}</span>
+
+<span class="sample-keyword">{% endrequirement %}</span></code></pre>
+</section>
+<section id="reuse" class="demo">
+  <h2 class="section-title"><span class="num" aria-hidden="true">04</span>Reuse &amp; conditions</h2>
+  <p class="sections-intro">Docrab resolves these declarations before styling. Readers see the selected content in the surrounding page.</p>
+  <div class="rendered"><div class="dc-table-wrap"><table>
+  <thead><tr><th>Declaration</th><th>Result in the manual</th></tr></thead>
+  <tbody>
+    <tr><td><code>snippet</code></td><td>Keep the original passage visible.</td></tr>
+    <tr><td><code>include</code></td><td>Insert that passage where it is needed.</td></tr>
+    <tr><td><code>when</code></td><td>Show the passage only in matching editions.</td></tr>
+  </tbody></table></div>
+  <h3>Enterprise edition</h3><p>Keep a copy of the last successful build.</p></div>
+  <pre class="sample-code" hidden><code>&lt;!-- shared.md --&gt;
+<span class="sample-keyword">{% snippet id=&quot;backup&quot; %}</span>
+
+Keep a copy of the last successful build.
+
+<span class="sample-keyword">{% endsnippet %}</span>
+
+&lt;!-- index.md --&gt;
+<span class="sample-keyword">{% when edition=&quot;enterprise&quot; %}</span>
+
+### Enterprise edition
+
+<span class="sample-keyword">{% include &quot;shared.md#backup&quot; %}</span>
+
+<span class="sample-keyword">{% endwhen %}</span></code></pre>
+</section>
+
+    <footer class="guide-footer"><span>Documentation evolved.</span><a href="#top">Back to top ↑</a></footer>
+  </main>
+</div>
+<script src="blocks.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

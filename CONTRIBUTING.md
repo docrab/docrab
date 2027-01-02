@@ -23,6 +23,14 @@ Use the **Discussions** tab for questions and early ideas when it's available. Y
 | A reproducible problem with existing behavior | [Report a bug](https://github.com/docrab/docrab/issues/new?template=03-bug.yml) |
 | A possible security vulnerability | [Read the private reporting instructions](SECURITY.md) |
 
+## Extend the Markdown syntax
+
+The [builder](crates/cli/src/build.rs) reads the source, calls `docrab_markdown::parse`, passes the document to `docrab_html::render` and publishes the resulting page.
+
+- Add block and inline forms to the [document tree](crates/markdown/src/ast.rs) and their respective [block](crates/markdown/src/block.rs) or [inline](crates/markdown/src/inline.rs) parsers. Each node carries its original file path and UTF-8 byte range. Code nodes hold literal text.
+- The [proposed declarations](STANDARD_LIBRARY.md) will need validation and resolution between parsing and rendering. Keep the declaration catalog separate from the tree. Preserve source spans when moving content and insert resolved values as text.
+- The [HTML renderer](crates/html/src/lib.rs) receives the prepared tree. Test the tree and the HTML separately. The [single-page fixture](crates/cli/tests/fixtures/single-page/docs/index.md) exercises the whole build.
+
 ## Run the Rust checks
 
 [GitHub Actions](.github/workflows/ci.yml) checks every pull request and push to `main`. To run the same checks locally, install [rustup](https://rustup.rs/) and select stable Rust from the repository root.

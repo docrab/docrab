@@ -55,19 +55,16 @@ mod tests {
     #[test]
     fn run_returns_the_builder_error_to_the_caller() {
         let root = tempfile::tempdir().unwrap();
-        std::fs::write(root.path().join("index.md"), "# Manual").unwrap();
-        let output = root.path().join("public");
         let app = App {
             command: Commands::Build {
                 from: root.path().to_owned(),
-                out: output.clone(),
+                out: root.path().join("public"),
             },
         };
 
         assert!(matches!(
             app.run(),
-            Err(BuildError::RenderingNotImplemented { from, out })
-                if from == root.path() && out == output
+            Err(BuildError::IndexAccess { path, .. }) if path == root.path().join("index.md")
         ));
     }
 }
