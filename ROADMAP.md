@@ -25,7 +25,7 @@ The first acceptance test is [Field notes](examples/field-notes/docs/index.md). 
 - [ ] Restore the missing page and rebuild successfully. Repeating the build on unchanged input produces identical HTML and leaves the sources untouched.
 - [ ] CI checks formatting, Clippy and tests, including the successful build and the missing-page case.
 
-The contents menu follows the source folders. Authors will also be able to link between pages in Markdown. Custom ordering, live preview, search and content reuse can wait until the basic build is reliable.
+The contents menu follows the source folders. Authors can also link between pages in Markdown. Custom ordering, live preview, search and content reuse can wait until the basic build is reliable.
 
 ## After the first release
 

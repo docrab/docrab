@@ -5,6 +5,24 @@ use docrab_markdown::ast::{BlockKind, InlineKind};
 use docrab_markdown::parse;
 
 #[test]
+fn links_escape_destinations_and_use_plain_labels_in_titles() {
+    let doc = parse(
+        "index.md",
+        concat!(
+            r#"# [*Wind* & `ice`](<sea "notes".md?x=1&y=2>)"#,
+            "\n\n[Read [more](page.md)](other.md) [Unsafe](JaVaScRiPt:alert(1))",
+        ),
+    );
+    let html = render(&doc);
+    assert!(html.contains("<title>Wind &amp; ice</title>"));
+    assert!(html.contains(concat!(
+        r#"<h1><a href="sea &quot;notes&quot;.md?x=1&amp;y=2">"#,
+        "<em>Wind</em> &amp; <code>ice</code></a></h1>",
+    )));
+    assert!(html.contains(r#"<p>[Read <a href="page.md">more</a>](other.md) Unsafe</p>"#));
+}
+
+#[test]
 fn first_h1_supplies_plain_title_text_and_keeps_body_markup() {
     let doc = parse(
         "guide.md",

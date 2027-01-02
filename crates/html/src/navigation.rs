@@ -102,6 +102,13 @@ fn page_url(path: &Path) -> String {
     url
 }
 
+/// Link two output files by their paths relative to the site root.
+pub fn relative_page_url(from: &Path, to: &Path) -> String {
+    let mut url = String::new();
+    relative_url(&mut url, &page_url(from), &page_url(to));
+    url
+}
+
 fn relative_url(html: &mut String, mut from: &str, mut to: &str) {
     while let (Some((a, rest_from)), Some((b, rest_to))) =
         (from.split_once('/'), to.split_once('/'))
