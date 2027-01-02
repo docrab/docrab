@@ -1,25 +1,38 @@
 # Organize a manual
 
-Start with [`docs/index.md`](../index.md). Its first level-one heading gives the home page its title in both the menu and the browser tab.
+Use folders to group related pages. A manual with only `docs/index.md` opens without a menu. As soon as you add a second page and rebuild, Docrab adds a collapsible **Contents** menu to every page and marks the current page.
 
-## Add a section
+## Turn folders into sections
 
-Create `docs/guides/setup.md` and give it a heading such as `# Set up a notebook`. Run `docrab build` again. Open **Guides** in the contents menu and choose **Set up a notebook**.
+Start with the [team handbook](index.md). Add an introduction to the guides and a page about release checks.
 
-| Markdown source | Published page |
-| --- | --- |
-| `docs/index.md` | `site/index.html` |
-| `docs/guides/setup.md` | `site/guides/setup.html` |
-| `docs/guides/tools/setup.md` | `site/guides/tools/setup.html` |
+```text
+docs/
+├── index.md
+└── guides/
+    ├── index.md
+    ├── review.md
+    └── release-checks/
+        └── preview.md
+```
 
-## Arrange the pages
+The `guides` folder becomes **Guides**. Inside it, `release-checks` becomes **Release checks**. Docrab replaces hyphens and underscores with spaces and capitalizes the first letter.
 
-Each folder adds a section to the menu. To put an introduction first in **Guides**, save it as `docs/guides/index.md`. The remaining pages appear in filename order, followed by subsections.
+Only the source root needs an `index.md`. A folder such as `release-checks/` can group pages without having an introduction of its own.
 
-Give pages with the same filename distinct headings so readers can tell them apart. If a page has no level-one heading, the menu uses its filename without `.md`.
+## Choose page titles
 
-## Link to another page
+The first level-one heading supplies the browser tab title and the page label in **Contents**. Formatting stays in the heading, while the menu and tab use plain text. If that heading is missing or empty, Docrab uses the filename without `.md`.
 
-Write the path from the folder containing the current Markdown file. For example, this guide uses `[Back to the home page](../index.md)` to link to `docs/index.md`. The published link points to `../index.html`.
+| Source file | First heading | Menu label |
+| --- | --- | --- |
+| `docs/index.md` | `# Team handbook` | Team handbook |
+| `docs/guides/index.md` | `# How to contribute` | How to contribute |
+| `docs/guides/review.md` | `# Review a change` | Review a change |
+| `docs/guides/release-checks/preview.md` | No heading | preview |
 
-[Back to the home page](../index.md)
+## Set the reading order
+
+Within each folder, `index.md` comes first. Other pages follow in filename order, then subfolders in name order. Changing a heading changes the label without moving the page.
+
+Renaming `guides/review.md` to `guides/check.md` changes the published path to `guides/check.html`. If you rename or move a page, check [links to and from that page](../reference/links.md) and rebuild.

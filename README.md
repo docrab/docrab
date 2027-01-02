@@ -4,6 +4,28 @@
 
 Docrab is an open-source documentation generator in early development. The aim is to turn Markdown files into a static HTML site with clear navigation, working links, and no server-side runtime.
 
+## Quickstart
+
+Build the Docrab CLI from source and try the two-page [Field notes](examples/field-notes/docs/index.md) manual. You'll need Git and [stable Rust with Cargo](https://rustup.rs/). Cargo may need internet access to download dependencies on the first build.
+
+```sh
+git clone https://github.com/docrab/docrab.git
+cd docrab
+cargo build --locked --bin docrab
+cd examples/field-notes
+../../target/debug/docrab build
+```
+
+In Windows PowerShell, use `..\..\target\debug\docrab.exe build` for the last command.
+
+Docrab reads `docs/` and writes `site/` in `examples/field-notes/`. You can now read the manual offline without a web server.
+
+1. Open `site/index.html` directly in your browser.
+2. On **Field notes**, follow **Set up a notebook** in the text. The table has three columns headed **Date**, **Place** and **Observation**.
+3. Follow **Back to field notes** below the table to return to the first page.
+
+Git ignores both the compiled files in `target/` and the generated manual in `examples/field-notes/site/`.
+
 ## Motivation
 
 A broken link should stop the build and leave the last working site intact. When that rule appears in a specification, a troubleshooting guide, and a prompt for an AI agent, all three can drift apart.
@@ -24,13 +46,13 @@ For an AI coding agent fixing link validation, we want Docrab to extract just th
 
 ## Build a manual
 
-With stable Rust installed, run the following command from the repository root.
+To build Docrab's own manual, run the following command from the repository root.
 
 ```sh
 cargo run --locked -- build
 ```
 
-Open `site/index.html` in a browser. Under **Guides**, choose [Organize a manual](docs/guides/navigation.md). Edit a Markdown file and run the command again to rebuild. With the installed CLI, use `docrab build` or specify directories with `docrab build --from manual --out public`.
+Open `site/index.html` in a browser. Under **Guides**, choose [Organize a manual](docs/guides/navigation.md). Edit a Markdown file and run the command again to rebuild. To use different directories, run `cargo run --locked -- build --from manual --out public`.
 
 Copy the entire `site/` directory to share the styled manual. Docrab bundles the [default theme](theme/README.md) in the executable and writes its styles, script, local fonts and font licenses to `site/assets/`. The page works offline and remains readable with JavaScript disabled.
 
@@ -48,11 +70,7 @@ For a table like the one in [Set up a notebook](examples/field-notes/docs/guides
 
 ## First milestone
 
-Build the [Field notes](examples/field-notes/docs/index.md) example from the repository root and open `examples/field-notes/site/index.html`. Follow **Set up a notebook** in the text, then **Back to field notes** below the table.
-
-```sh
-cargo run --locked -- build --from examples/field-notes/docs --out examples/field-notes/site
-```
+The [quickstart](#quickstart) builds these pages under `examples/field-notes/`.
 
 ```text
 docs/                      site/
@@ -61,7 +79,7 @@ docs/                      site/
     └── setup.md               └── setup.html
 ```
 
-The two links point to `guides/setup.html` and `../index.html`. If you rename `setup.md` without updating the link, the build fails and reports `docs/index.md` and the original destination `guides/setup.md`. Restore the page or update the link, then rebuild.
+The two links point to `guides/setup.html` and `../index.html`. The [CLI test](crates/cli/tests/site.rs) renames `setup.md` in a temporary copy. The build fails, reports `docs/index.md` and the original destination `guides/setup.md`, and leaves the previous site intact. Restoring the page and rebuilding produces identical HTML.
 
 ## Longer-term goals
 
