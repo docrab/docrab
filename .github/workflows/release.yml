@@ -1,0 +1,84 @@
+name: Release binaries
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.archive }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            archive: docrab-windows-x86_64.zip
+          - runner: ubuntu-24.04
+            archive: docrab-linux-x86_64.tar.gz
+          - runner: macos-15-intel
+            archive: docrab-macos-x86_64.tar.gz
+          - runner: macos-latest
+            archive: docrab-macos-arm64.tar.gz
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up stable Rust
+        run: rustup toolchain install stable --profile minimal
+
+      - name: Build Docrab
+        run: cargo +stable build --release --locked --bin docrab
+
+      - name: Build the example manual with the release binary
+        shell: bash
+        run: |
+          ./target/release/docrab build --from examples/field-notes/docs
+          test -s site/index.html
+          test -s site/guides/setup.html
+
+      - name: Package Windows executable
+        if: runner.os == 'Windows'
+        run: Compress-Archive -Path target/release/docrab.exe, LICENSE -DestinationPath ${{ matrix.archive }}
+
+      - name: Package Linux or macOS executable
+        if: runner.os != 'Windows'
+        run: tar -czf ${{ matrix.archive }} LICENSE -C target/release docrab
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ matrix.archive }}
+          archive: false
+          if-no-files-found: error
+
+  publish:
+    name: Attach binaries to the release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: docrab-*
+          merge-multiple: true
+          skip-decompress: true
+
+      - name: Upload archives and checksums
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          shopt -s nullglob
+          archives=(docrab-*.tar.gz docrab-*.zip)
+          if (( ${#archives[@]} != 4 )); then
+            echo "::error::Expected four release archives, found ${#archives[@]}"
+            exit 1
+          fi
+          sha256sum "${archives[@]}" > SHA256SUMS
+          gh release upload --repo "$GITHUB_REPOSITORY" --clobber -- "$RELEASE_TAG" "${archives[@]}" SHA256SUMS
