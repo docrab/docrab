@@ -46,7 +46,7 @@ For an AI coding agent fixing link validation, we want Docrab to extract just th
 
 ## Build a manual
 
-To build Docrab's own manual, run the following command from the repository root.
+To build [Docrab's own manual](docs/index.md), run the following command from the repository root. The [GitHub Pages workflow](CONTRIBUTING.md#publish-the-manual-to-github-pages) uses the same command.
 
 ```sh
 cargo run --locked -- build

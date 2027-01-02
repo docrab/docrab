@@ -46,9 +46,20 @@ Run these commands from the same directory before opening a pull request.
 cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
 cargo test --locked
+cargo run --locked -- build
 ```
 
 If formatting fails, run `cargo fmt --all` and review the changes. Clippy treats warnings as errors.
+
+## Publish the manual to GitHub Pages
+
+Run `cargo run --locked -- build` from the repository root to preview changes to `docs/`. Open `site/index.html` and follow a link to a nested page to check the navigation and styling. Git ignores the generated `site/` directory.
+
+[CI](.github/workflows/ci.yml) publishes the contents of `site/` only when a commit lands on `main` in `docrab/docrab` and all checks pass. Pull requests and re-runs of existing checks never deploy the site.
+
+1. Before the first deployment, open [Settings → Pages](https://github.com/docrab/docrab/settings/pages). Under **Build and deployment**, set **Source** to **GitHub Actions**. The workflow is already in the repository.
+2. Merge the changes into `main` and follow the new run under [Actions → CI](https://github.com/docrab/docrab/actions/workflows/ci.yml). If deployment fails, fix the problem and push a new commit to `main`.
+3. Open the URL shown by **Publish the manual to GitHub Pages**. The default address is <https://docrab.github.io/docrab/>.
 
 ## Send a pull request
 
