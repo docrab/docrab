@@ -2,10 +2,14 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::{fmt, fs, io};
 
+use docrab_html::Navigation;
+use docrab_markdown::ast::Document;
+
 #[derive(Debug)]
 pub enum BuildError {
     IndexAccess { path: PathBuf, source: io::Error },
     IndexNotFile(PathBuf),
+    Source { path: PathBuf, source: io::Error },
     Output { path: PathBuf, source: io::Error },
 }
 
@@ -19,6 +23,9 @@ impl fmt::Display for BuildError {
                 write!(f, "cannot access '{}': {source}", path.display())
             }
             Self::IndexNotFile(path) => write!(f, "'{}' is not a file", path.display()),
+            Self::Source { path, source } => {
+                write!(f, "cannot read '{}': {source}", path.display())
+            }
             Self::Output { path, source } => {
                 write!(f, "cannot write '{}': {source}", path.display())
             }
@@ -29,38 +36,59 @@ impl fmt::Display for BuildError {
 impl std::error::Error for BuildError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
-            Self::IndexAccess { source, .. } | Self::Output { source, .. } => Some(source),
+            Self::IndexAccess { source, .. }
+            | Self::Source { source, .. }
+            | Self::Output { source, .. } => Some(source),
             _ => None,
         }
     }
 }
 
-/// Build the entry page, publishing it only after rendering succeeds.
+struct Page {
+    output: PathBuf,
+    document: Document,
+}
+
+/// Read the entire manual before staging any output. Publish the entry page last.
 pub fn build(from: &Path, out: &Path) -> Result<(), BuildError> {
     let index = from.join("index.md");
     let index_error = |source| BuildError::IndexAccess {
         path: index.clone(),
         source,
     };
-    if !index.metadata().map_err(index_error)?.is_file() {
+    if from.components().as_path().is_symlink() {
+        return Err(BuildError::Source {
+            path: from.to_owned(),
+            source: io::Error::other("source directory is a symbolic link"),
+        });
+    }
+    if !index.symlink_metadata().map_err(index_error)?.is_file() {
         return Err(BuildError::IndexNotFile(index));
     }
 
-    let source = fs::read_to_string(&index).map_err(index_error)?;
-    let document = docrab_markdown::parse(&index, &source);
-    let html = docrab_html::render(&document);
+    let mut pages = Vec::new();
+    collect_pages(from, Path::new(""), &mut pages)?;
+    let mut navigation = Navigation::default();
+    for page in &pages {
+        navigation.add(&page.output, &page.document);
+    }
 
-    // Stage every file before replacing any existing content. Publish the page last.
-    let files =
-        std::iter::once(("index.html", html.as_bytes())).chain(docrab_html::ASSETS.iter().copied());
     let mut staged = Vec::new();
-    for (relative, bytes) in files {
+    let mut stage_file = |relative: &Path, bytes: &[u8]| -> Result<(), BuildError> {
         let path = out.join(relative);
         let file = stage(out, &path, bytes).map_err(|source| BuildError::Output {
             path: path.clone(),
             source,
         })?;
         staged.push((path, file));
+        Ok(())
+    };
+    for page in &pages {
+        let html = navigation.render(&page.output, &page.document);
+        stage_file(&page.output, html.as_bytes())?;
+    }
+    for (relative, bytes) in docrab_html::ASSETS {
+        stage_file(Path::new(relative), bytes)?;
     }
     for (path, file) in staged.into_iter().rev() {
         file.persist(&path).map_err(|error| BuildError::Output {
@@ -71,21 +99,58 @@ pub fn build(from: &Path, out: &Path) -> Result<(), BuildError> {
     Ok(())
 }
 
-fn stage(out: &Path, path: &Path, bytes: &[u8]) -> io::Result<tempfile::NamedTempFile> {
-    let dir = path
-        .parent()
-        .expect("every output file has a parent directory");
-    for parent in dir.ancestors().take_while(|parent| *parent != out) {
-        if parent.is_symlink() {
+fn collect_pages(from: &Path, relative: &Path, pages: &mut Vec<Page>) -> Result<(), BuildError> {
+    let directory = from.join(relative);
+    let mut entries = fs::read_dir(&directory)
+        .and_then(|entries| entries.collect::<io::Result<Vec<_>>>())
+        .map_err(|source| BuildError::Source {
+            path: directory,
+            source,
+        })?;
+    entries.sort_by_cached_key(|entry| {
+        let name = entry.file_name();
+        (name != "index.md", name)
+    });
+
+    for entry in entries {
+        let path = relative.join(entry.file_name());
+        let source_error = |source| BuildError::Source {
+            path: entry.path(),
+            source,
+        };
+        // DirEntry::file_type does not follow symbolic links.
+        let kind = entry.file_type().map_err(source_error)?;
+        if kind.is_dir() {
+            collect_pages(from, &path, pages)?;
+        } else if kind.is_file() && path.extension().is_some_and(|ext| ext == "md") {
+            let source = fs::read_to_string(entry.path()).map_err(source_error)?;
+            pages.push(Page {
+                output: path.with_extension("html"),
+                document: docrab_markdown::parse(entry.path(), &source),
+            });
+        }
+    }
+    Ok(())
+}
+
+fn stage(out: &Path, path: &Path, bytes: &[u8]) -> io::Result<tempfile::TempPath> {
+    for component in path.ancestors() {
+        if component.is_symlink() {
             return Err(io::Error::other(format!(
                 "'{}' is a symbolic link",
-                parent.display()
+                component.display()
             )));
+        }
+        if component == out {
+            break;
         }
     }
     if path.is_dir() {
         return Err(io::ErrorKind::IsADirectory.into());
     }
+    let dir = path
+        .parent()
+        .expect("every output file has a parent directory");
     fs::create_dir_all(dir)?;
     let mut builder = tempfile::Builder::new();
     #[cfg(unix)]
@@ -96,7 +161,8 @@ fn stage(out: &Path, path: &Path, bytes: &[u8]) -> io::Result<tempfile::NamedTem
     }
     let mut file = builder.prefix(".docrab-").tempfile_in(dir)?;
     file.write_all(bytes)?;
-    Ok(file)
+    // Close the handle now so large manuals don't need one open file per page.
+    Ok(file.into_temp_path())
 }
 
 #[cfg(test)]

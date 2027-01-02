@@ -1,4 +1,6 @@
-use docrab_html::{render, render_at_depth};
+use std::path::Path;
+
+use docrab_html::{Navigation, render, render_at_depth};
 use docrab_markdown::ast::{BlockKind, InlineKind};
 use docrab_markdown::parse;
 
@@ -39,6 +41,34 @@ fn nested_pages_link_to_the_same_site_assets() {
     ] {
         assert_eq!(html.matches(url).count(), 1);
     }
+}
+
+#[test]
+fn navigation_nests_sections_and_escapes_titles_and_url_segments() {
+    let home = parse("docs/index.md", "# *Start* & <go>");
+    let setup = parse("docs/how-to/a & b/setup.md", "# Set up `tools`");
+    let notes = parse("docs/how-to/a & b/50% #1.md", "No heading");
+    let mut menu = Navigation::default();
+    let index = Path::new("index.html");
+    let guide = Path::new("how-to/a & b/setup.html");
+    let other = Path::new("how-to/a & b/50% #1.html");
+    menu.add(index, &home);
+    assert_eq!(menu.render(index, &home), render(&home));
+    menu.add(guide, &setup);
+    menu.add(other, &notes);
+
+    let root = menu.render(index, &home);
+    assert!(root.contains("href=\"index.html\" aria-current=\"page\">Start &amp; &lt;go&gt;</a>"));
+    assert!(root.contains(concat!(
+        "<li><details open><summary>How to</summary>\n<ul>\n",
+        "<li><details open><summary>A &amp; b</summary>\n<ul>\n",
+        "<li><a href=\"how-to/a%20%26%20b/setup.html\">Set up tools</a></li>\n",
+        "<li><a href=\"how-to/a%20%26%20b/50%25%20%231.html\">50% #1</a></li>",
+    )));
+    let nested = menu.render(guide, &setup);
+    assert!(nested.contains("href=\"../../index.html\">Start &amp; &lt;go&gt;</a>"));
+    assert!(nested.contains("href=\"setup.html\" aria-current=\"page\">Set up tools</a>"));
+    assert!(nested.contains("href=\"50%25%20%231.html\">50% #1</a>"));
 }
 
 #[test]

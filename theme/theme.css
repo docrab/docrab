@@ -63,6 +63,52 @@
     content: ""; display: block; inline-size: 2.5rem; block-size: 4px;
     background: var(--dc-ember); border-radius: 2px; margin-block-end: 1.1rem;
   }
+  .dc-skip {
+    position: absolute; inset: .5rem auto auto .5rem; z-index: 2;
+    background: var(--dc-surface); padding: .5rem .85rem;
+  }
+  .dc-skip:not(:focus) { transform: translateY(-160%) }
+  .dc-nav {
+    font-size: .92rem; line-height: 1.45; overflow-wrap: anywhere;
+    overflow: auto; padding: .4rem; color: var(--dc-muted);
+  }
+  .dc-nav ul { list-style: none; margin: 0; padding: 0 }
+  .dc-nav li ul { border-inline-start: 1px solid var(--dc-edge); margin-inline-start: 1rem; padding-inline-start: .55rem }
+  .dc-nav :where(a,summary) {
+    display: block; margin-block: .15rem; padding: .6rem .8rem; border-radius: .5rem;
+    color: inherit; text-decoration: none; font-weight: 500;
+  }
+  .dc-nav summary {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+    list-style: none; color: var(--dc-ink); font-weight: 650;
+  }
+  .dc-nav summary::-webkit-details-marker { display: none }
+  .dc-nav summary::after {
+    content: ""; flex: 0 0 .45rem; height: .45rem; margin-inline-end: .2rem;
+    border-block-end: 2px solid currentColor; border-inline-end: 2px solid currentColor;
+    transform: rotate(-45deg);
+  }
+  .dc-nav details[open] > summary::after { transform: rotate(45deg) }
+  .dc-nav > details > summary {
+    color: var(--dc-muted); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase;
+  }
+  .dc-nav :where(a,summary):hover { color: var(--dc-ink); background: var(--dc-subtle) }
+  .dc-nav a[aria-current] { color: var(--dc-link); background: var(--dc-selected); font-weight: 650 }
+  @media screen and (min-width: 48rem) {
+    .dc-manual {
+      display: grid; grid-template-columns: minmax(13rem, 16rem) minmax(0, var(--dc-measure));
+      gap: clamp(2rem, 5vw, 5rem); justify-content: center; align-items: start;
+      padding: clamp(2rem, 6vw, 4.5rem) clamp(1.5rem, 4vw, 3rem);
+    }
+    .dc-manual > main { padding: 0; min-width: 0 }
+    .dc-nav { position: sticky; top: 2rem; max-height: calc(100vh - 4rem); margin-block-start: -.4rem }
+  }
+  @media screen and (width < 48rem) {
+    .dc-nav {
+      max-height: 40vh; padding-inline: .75rem; border-bottom: 1px solid var(--dc-edge);
+      background: var(--dc-surface);
+    }
+  }
   .dc-prose :where(h1,h2,h3,h4) {
     line-height: 1.2; margin-block: 1.4em .5em; letter-spacing: -.03em; text-wrap: balance;
   }
@@ -85,7 +131,7 @@
   .dc-prose .dc-table-wrap { max-width: 100%; overflow-x: auto }
   .dc-prose table { width: 100%; text-align: start; font-size: .925rem; border-collapse: collapse }
   .dc-prose :where(th,td) { text-align: start; padding: .7rem .8rem; border-bottom: 1px solid var(--dc-edge) }
-  .dc-prose th { background: var(--dc-subtle); font-weight: 650 }
+  .dc-prose th { background: var(--dc-subtle); font-weight: 650; overflow-wrap: normal }
   .dc-prose :where(blockquote) {
     border-inline-start: .22rem solid var(--dc-edge); padding-inline-start: 1rem; margin-inline: 0;
   }
@@ -168,6 +214,7 @@
     .dc-prose :where(pre) { white-space: pre-wrap; overflow-wrap: anywhere }
   }
   @media print {
+    .dc-nav, .dc-skip { display: none }
     .dc-page { color: #101d24; background: white; font-size: 11pt }
     .dc-page .dc-tabs [role="tablist"] { display: none }
     .dc-page .dc-tabs .dc-panel[hidden], .dc-page .dc-tabs .dc-panel > [hidden] { display: block !important }
