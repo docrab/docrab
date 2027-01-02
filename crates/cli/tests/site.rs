@@ -15,29 +15,20 @@ fn field_notes() -> TempDir {
     root
 }
 
-#[test]
-fn field_notes_builds_both_pages_with_offline_navigation() {
-    let root = field_notes();
-    let site = root.path().join("site");
-    cargo_bin_cmd!("docrab")
-        .current_dir(root.path())
-        .arg("build")
-        .assert()
-        .success()
-        .stderr("");
-
-    let home = fs::read_to_string(site.join("index.html")).unwrap();
-    let guide = fs::read_to_string(site.join("guides/setup.html")).unwrap();
+fn assert_field_notes_pages(home: &str, guide: &str) {
     assert!(home.contains("<title>Field notes</title>"));
+    assert!(home.contains("<h1>Field notes</h1>"));
     assert!(home.contains(r#"<li><a href="guides/setup.html">Set up a notebook</a></li>"#));
     assert!(home.contains(r#"<p><a href="guides/setup.html">Set up a notebook</a></p>"#));
     assert!(guide.contains("<title>Set up a notebook</title>"));
+    assert!(guide.contains("<h1>Set up a notebook</h1>"));
     assert!(guide.contains(r#"<li><a href="../index.html">Field notes</a></li>"#));
     assert!(guide.contains(r#"<p><a href="../index.html">Back to field notes</a></p>"#));
+    assert!(
+        guide.contains("<thead><tr><th>Date</th><th>Place</th><th>Observation</th></tr></thead>")
+    );
     assert!(guide.contains("<td>North beach</td>"));
     assert!(guide.contains("href=\"../assets/theme.css\""));
-    assert!(site.join("assets/theme.css").is_file());
-    assert!(!site.join("guides/assets").exists());
     for html in [home, guide] {
         assert!(html.contains("<nav "));
         assert!(html.contains("<summary>Guides</summary>"));
@@ -46,11 +37,10 @@ fn field_notes_builds_both_pages_with_offline_navigation() {
 }
 
 #[test]
-fn missing_page_preserves_field_notes_until_the_page_is_restored() {
+fn field_notes_builds_offline_and_recovers_from_a_missing_page() {
     let root = field_notes();
     let dir = root.path();
-    let setup = dir.join("docs/guides/setup.md");
-    let moved = dir.join("docs/guides/moved.md");
+    let site = dir.join("site");
     let build = || {
         cargo_bin_cmd!("docrab")
             .current_dir(dir)
@@ -58,23 +48,31 @@ fn missing_page_preserves_field_notes_until_the_page_is_restored() {
             .assert()
     };
     let pages = || {
-        ["site/index.html", "site/guides/setup.html"].map(|file| fs::read(dir.join(file)).unwrap())
+        ["index.html", "guides/setup.html"].map(|file| fs::read_to_string(site.join(file)).unwrap())
     };
 
     build().success().stderr("");
-    let previous = pages();
+    let original = pages();
+    let [home, guide] = &original;
+    assert_field_notes_pages(home, guide);
+    assert!(site.join("assets/theme.css").is_file());
+    assert!(!site.join("guides/assets").exists());
+
+    let setup = dir.join("docs/guides/setup.md");
+    let moved = dir.join("docs/guides/moved.md");
     fs::rename(&setup, &moved).unwrap();
-    build()
-        .code(1)
-        .stdout("")
-        .stderr(contains("docs/index.md"))
-        .stderr(contains("guides/setup.md"));
-    assert_eq!(pages(), previous);
-    assert!(!dir.join("site/guides/moved.html").exists());
+    build().code(1).stdout("").stderr(contains(
+        "missing page 'guides/setup.md' linked from 'docs/index.md'",
+    ));
+    assert_eq!(pages(), original);
+    assert!(!site.join("guides/moved.html").exists());
+    for (path, bytes) in docrab_html::ASSETS {
+        assert!(fs::read(site.join(path)).unwrap() == *bytes, "{path}");
+    }
 
     fs::rename(&moved, &setup).unwrap();
     build().success().stderr("");
-    assert_eq!(pages(), previous);
+    assert_eq!(pages(), original);
 }
 
 #[test]
