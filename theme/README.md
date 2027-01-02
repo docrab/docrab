@@ -57,7 +57,9 @@ Change semantic tokens in a separate stylesheet. The final layer wins for ordina
 
 The [HTML crate](../crates/html/src/theme.rs) embeds the runtime files with `include_bytes!`. The [builder](../crates/cli/src/build.rs) publishes them once under `assets/` in the output directory. Add any new runtime files to `ASSETS` and keep font URLs relative to `fonts.css`.
 
-The renderer computes asset URLs from the depth of the output page. For example, a page at `site/guides/setup.html` would reference `../assets/theme.css`. The current CLI builds only the entry page.
+The renderer computes asset URLs from the depth of the output page. For example, `site/guides/setup.html` references `../assets/theme.css`.
+
+Multi-page manuals use `body.dc-page.dc-manual` with a `nav.dc-nav` before the main content. The menu groups pages by folder using native `details` elements. The current link has `aria-current="page"`. The menu sits above the content on narrow screens and stays out of printouts.
 
 ## Check a theme change
 

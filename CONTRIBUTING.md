@@ -25,7 +25,7 @@ Use the **Discussions** tab for questions and early ideas when it's available. Y
 
 ## Extend the Markdown syntax
 
-The [builder](crates/cli/src/build.rs) reads the source, calls `docrab_markdown::parse`, passes the document to `docrab_html::render` and publishes the resulting page.
+The [builder](crates/cli/src/build.rs) collects the Markdown files, calls `docrab_markdown::parse` for each one and builds a shared [contents menu](crates/html/src/navigation.rs). It renders the pages with `Navigation::render` and stages the whole site before publishing it.
 
 - Add block and inline forms to the [document tree](crates/markdown/src/ast.rs) and their respective [block](crates/markdown/src/block.rs) or [inline](crates/markdown/src/inline.rs) parsers. Each node carries its original file path and UTF-8 byte range. Code nodes hold literal text.
 - The [proposed declarations](STANDARD_LIBRARY.md) will need validation and resolution between parsing and rendering. Keep the declaration catalog separate from the tree. Preserve source spans when moving content and insert resolved values as text.

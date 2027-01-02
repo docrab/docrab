@@ -22,7 +22,7 @@ For an AI coding agent fixing link validation, we want Docrab to extract just th
 - [Specification](SPECIFICATIONS.md)
 - [STDLIB](STANDARD_LIBRARY.md)
 
-## Build a single page
+## Build a manual
 
 With stable Rust installed, run the following command from the repository root.
 
@@ -30,17 +30,25 @@ With stable Rust installed, run the following command from the repository root.
 cargo run --locked -- build
 ```
 
-Open `site/index.html` in a browser. Edit [docs/index.md](docs/index.md) and run the command again to rebuild. With the installed CLI, use `docrab build` or specify directories with `docrab build --from manual --out public`.
+Open `site/index.html` in a browser. Under **Guides**, choose [Organize a manual](docs/guides/navigation.md). Edit a Markdown file and run the command again to rebuild. With the installed CLI, use `docrab build` or specify directories with `docrab build --from manual --out public`.
 
 Copy the entire `site/` directory to share the styled manual. Docrab bundles the [default theme](theme/README.md) in the executable and writes its styles, script, local fonts and font licenses to `site/assets/`. The page works offline and remains readable with JavaScript disabled.
 
-The current builder reads only `index.md`. It supports headings marked with `#` through `######`, paragraphs, emphasis, strong emphasis, inline code, fenced and indented code blocks, and pipe tables. The first H1 supplies the page title. Without one, the title is the file stem. Links and Docrab declarations are planned for later work.
+Start with `docs/index.md`. Docrab builds every regular `.md` file under `docs/` and keeps its relative path under `site/` with the extension changed to `.html`. It skips symbolic links. Rebuilding replaces generated pages and assets and leaves other files in place.
+
+Manuals with multiple pages have a contents menu. Each folder becomes a collapsible section with its own `index.md` first, then other pages in filename order, then subsections. The first H1 supplies the page title and menu label. Without one, Docrab uses the file stem.
+
+The builder supports headings marked with `#` through `######`, paragraphs, emphasis, strong emphasis, inline code, fenced and indented code blocks, and pipe tables. Links in Markdown text and Docrab declarations are planned for later work.
 
 For a table like the one in [Set up a notebook](examples/field-notes/docs/guides/setup.md), put a row of `---` markers below the column headers. Use the same number of cells in each row. Write `\|` for a literal pipe in a cell.
 
 ## First milestone
 
-The first milestone is a small manual you can build locally and publish as static files. Here's the proposed workflow.
+Build the [Field notes](examples/field-notes/docs/index.md) example from the repository root and open `examples/field-notes/site/index.html`. Use the menu to visit **Guides** → **Set up a notebook** and return to **Field notes**.
+
+```sh
+cargo run --locked -- build --from examples/field-notes/docs --out examples/field-notes/site
+```
 
 ```text
 docs/                      site/

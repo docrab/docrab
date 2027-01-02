@@ -1,7 +1,9 @@
 //! Render a prepared document as an offline HTML page.
 
+mod navigation;
 mod theme;
 
+pub use navigation::Navigation;
 pub use theme::ASSETS;
 
 use std::fmt::Write;
@@ -15,6 +17,10 @@ pub fn render(document: &Document) -> String {
 
 /// `depth` counts output directories below the site root, regardless of the source path.
 pub fn render_at_depth(document: &Document, depth: usize) -> String {
+    page(document, depth, None)
+}
+
+fn page(document: &Document, depth: usize, menu: Option<(&Navigation, &str)>) -> String {
     let mut html = String::from(concat!(
         "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n",
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>",
@@ -22,7 +28,16 @@ pub fn render_at_depth(document: &Document, depth: usize) -> String {
     escape(&mut html, &title(document));
     html.push_str("</title>\n");
     theme::write_head(&mut html, depth);
-    html.push_str("</head>\n<body class=\"dc-page\">\n<main>\n<article class=\"dc-prose\">\n");
+    html.push_str("</head>\n");
+    if let Some((navigation, current)) = menu {
+        html.push_str("<body class=\"dc-page dc-manual\">\n");
+        html.push_str("<a class=\"dc-skip\" href=\"#content\">Skip to content</a>\n");
+        navigation.write(&mut html, current);
+        html.push_str("<main id=\"content\">\n");
+    } else {
+        html.push_str("<body class=\"dc-page\">\n<main>\n");
+    }
+    html.push_str("<article class=\"dc-prose\">\n");
 
     blocks(&mut html, &document.blocks);
     html.push_str("</article>\n</main>\n</body>\n</html>\n");

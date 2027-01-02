@@ -1,9 +1,10 @@
 # Docrab & Markdown
 
-Run `docrab build` to turn *this page* into **HTML**.
+Run `docrab build` to turn *this manual* into **HTML**.
 Open `site/index.html` in your browser to read it offline.
 
-To share the styled page, copy the entire `site/` directory, including `assets/`.
+Open **Guides** in the contents menu and choose **Organize a manual** to see how folders become sections.
+To share the manual, copy the entire `site/` directory, including `assets/`.
 
 ## Code samples
 
